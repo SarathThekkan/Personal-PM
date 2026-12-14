@@ -58,3 +58,7 @@ def test_font_is_bundled_locally_and_licensed():
 def test_plotly_is_a_declared_dependency():
     assert "plotly" in (ROOT / "requirements.txt").read_text("utf-8")
     assert "plotly" in (ROOT / "pyproject.toml").read_text("utf-8")
+
+
+def test_app_is_served_to_this_computer_only():
+    assert CONFIG["server"]["address"] == "localhost"

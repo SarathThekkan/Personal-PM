@@ -1,5 +1,6 @@
 # Personal PM theme. Values mirror app/ui/tokens.py (tests/test_ui_tokens.py checks they match).
 [server]
+address = "localhost"  # not reachable from other devices on the network
 enableStaticServing = true
 
 [browser]
