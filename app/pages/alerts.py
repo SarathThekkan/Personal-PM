@@ -7,8 +7,8 @@ from app.services import alerts as svc
 from app.utils.runtime import db_session, get_settings
 from app.utils.ui import page_header
 
-page_header("Alerts", "Breaches are conditions that are true now; warnings are approaching "
-            "or waiting for you. Thresholds are set in config.local.toml under [alerts].")
+page_header("Alerts", "Breaches are conditions that are true now; warnings are approaching. "
+            "Thresholds are set in config.local.toml under [alerts].")
 
 
 def _show() -> None:
@@ -28,8 +28,7 @@ def _show() -> None:
         else:
             st.caption("None.")
     th = settings.alerts
-    st.caption(f"Thresholds: output review {th.output_review_days} days, milestone "
-               f"{th.milestone_days} days, stale {settings.stale_days} days.")
+    st.caption(f"Thresholds: milestone {th.milestone_days} days, stale {settings.stale_days} days.")
 
 
 _show()

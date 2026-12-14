@@ -54,13 +54,3 @@ def require_module(project: Project | None, module: str, label: str) -> bool:
                    "Enable it on the Projects page.")
         return False
     return True
-
-
-def classification_banner(project: Project) -> None:
-    """Show the project's data classification when AI session or link records are created (PAI-017)."""
-    st.caption(f"Data classification: **{project.data_classification}**. "
-               "Do not record secrets, keys or transcripts here.")
-
-
-def ai_badge(record) -> str:
-    return "AI-generated" if getattr(record, "ai_generated", False) else ""

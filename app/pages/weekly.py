@@ -8,8 +8,8 @@ from app.ui import components as C
 from app.utils.runtime import db_session, get_settings
 from app.utils.ui import page_header
 
-page_header("Weekly review", "Active projects, stale projects, outputs, decisions "
-            "and lessons for a period.")
+page_header("Weekly review", "Active projects, stale projects, decisions and "
+            "lessons for a period.")
 
 
 def _table(title: str, rows: list[dict], note: str | None = None) -> None:
@@ -34,13 +34,12 @@ def _show() -> None:
         review = svc.build_review(session, start, end, get_settings().stale_days)
     C.kpi_strip([
         C.Kpi("Active projects", len(review.projects)),
-        C.Kpi("Outputs", len(review.outputs)), C.Kpi("Decisions", len(review.decisions)),
+        C.Kpi("Decisions", len(review.decisions)),
         C.Kpi("Lessons", len(review.lessons)),
         C.Kpi("Stale projects", len(review.stale), chip="Stale" if review.stale else None),
     ])
     _table("Active personal projects", review.projects)
     _table("Stale projects", review.stale)
-    _table("Outputs produced", review.outputs)
     _table("Decisions recorded", review.decisions)
     _table("Lessons recorded", review.lessons)
     st.subheader("Planned focus for next week")

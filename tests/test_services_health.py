@@ -62,11 +62,3 @@ def test_no_sessions_means_unknown_time(session):
     p = P.create_project(session, name="a")
     h = H.project_health(session, p, TODAY, 14)
     assert h.minutes_spent is None and h.sessions_without_duration == 0
-
-
-def test_unreviewed_outputs_listed_for_closure(session):
-    p = P.create_project(session, name="a")
-    R.create_output(session, p.id, "one")
-    o2 = R.create_output(session, p.id, "two")
-    R.update_output(session, o2.id, verification_status="Tested")
-    assert [o.title for o in H.unreviewed_outputs(session, p.id)] == ["one"]

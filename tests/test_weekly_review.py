@@ -43,8 +43,9 @@ def test_review_sections(session, world):
     r = W.build_review(session, START, END, 14)
     assert [p["Project"] for p in r.projects] == ["PER-001 · Active one", "PER-002 · Old one"]
     assert [s["Project"] for s in r.stale] == ["PER-002 · Old one"]  # paused excluded
-    assert [o["Output"] for o in r.outputs] == ["report"]
+    assert not hasattr(r, "outputs")  # no page adds outputs any more
     assert [d["Decision"] for d in r.decisions] == ["Use SQLite"]
+    assert "AI input" not in r.decisions[0]
     assert r.lessons == []
     assert "PER-001: Ship v1" in r.focus_suggestions
     assert "PER-001 ACT-0001: Write docs" in r.focus_suggestions
@@ -53,13 +54,12 @@ def test_review_sections(session, world):
 def test_excel_export(session, world):
     r = W.build_review(session, START, END, 14)
     book = pd.read_excel(io.BytesIO(W.review_xlsx(r, "Finish importer")), sheet_name=None)
-    assert {"Summary", "Outputs", "Decisions", "Focus suggestions"} <= set(book)
-    assert not {"Sessions", "By project and tool", "Time spent"} & set(book)
+    assert {"Summary", "Decisions", "Focus suggestions"} <= set(book)
+    assert not {"Sessions", "By project and tool", "Time spent", "Outputs"} & set(book)
     assert book["Summary"].iloc[0]["Planned focus (your note)"] == "Finish importer"
-    assert len(book["Outputs"]) == 1
 
 
 def test_empty_database(session):
     r = W.build_review(session, START, END, 14)
-    assert r.projects == [] and r.outputs == []
+    assert r.projects == [] and r.decisions == []
     W.review_xlsx(r)  # still produces a workbook

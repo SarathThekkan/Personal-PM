@@ -31,7 +31,6 @@ class WeeklyReview:
     end: date
     projects: list[dict] = field(default_factory=list)
     stale: list[dict] = field(default_factory=list)
-    outputs: list[dict] = field(default_factory=list)
     decisions: list[dict] = field(default_factory=list)
     lessons: list[dict] = field(default_factory=list)
     focus_suggestions: list[str] = field(default_factory=list)
@@ -49,14 +48,9 @@ def build_review(session: Session, start: date, end: date, stale_days: int) -> W
         if h.stale:
             r.stale.append({"Project": f"{p.business_id} · {p.name}",
                             "Last activity": h.last_activity})
-        for o in reg.list_outputs(session, p.id):
-            if _in_period(o.created_at, start, end):
-                r.outputs.append({"Project": p.business_id, "Output": o.title,
-                                  "Verification": o.verification_status})
         for d in reg.list_decisions(session, p.id):
             if _in_period(d.created_at, start, end):
-                r.decisions.append({"Project": p.business_id, "Decision": d.decision,
-                                    "AI input": d.ai_input})
+                r.decisions.append({"Project": p.business_id, "Decision": d.decision})
         for ls in reg.list_lessons(session, p.id):
             if _in_period(ls.created_at, start, end):
                 r.lessons.append({"Project": p.business_id, "Lesson": ls.lesson,
@@ -78,7 +72,6 @@ def review_frames(r: WeeklyReview, focus_note: str = "") -> dict[str, pd.DataFra
         "Summary": head,
         "Active projects": pd.DataFrame(r.projects),
         "Stale": pd.DataFrame(r.stale),
-        "Outputs": pd.DataFrame(r.outputs),
         "Decisions": pd.DataFrame(r.decisions),
         "Lessons": pd.DataFrame(r.lessons),
         "Focus suggestions": pd.DataFrame({"Suggestion": r.focus_suggestions}),

@@ -18,15 +18,29 @@ def test_create_project_via_page_with_selected_modules_only():
     at = AppTest.from_file(PAGE, default_timeout=30).run()
     at.text_input[0].set_value("Home lab")
     ms = next(m for m in at.multiselect if m.label == "Enabled modules")
-    ms.set_value(["actions", "links"])
+    assert ms.options == ["Actions", "Milestones"]  # no modules for pages that are gone
+    ms.set_value(["actions"])
     next(b for b in at.button if b.label == "Create project").click().run()
     assert not at.exception
     with db_session() as s:
         projects = P.list_projects(s)
         assert [p.name for p in projects] == ["Home lab"]
         p = projects[0]
-        assert P.module_enabled(p, "actions") and P.module_enabled(p, "links")
+        assert P.module_enabled(p, "actions") and not P.module_enabled(p, "milestones")
         assert not P.module_enabled(p, "ai_sessions")  # AT-017: only selected modules
+
+
+def test_edit_form_has_no_ai_leftovers_and_keeps_older_modules():
+    with db_session() as s:
+        P.create_project(s, name="Old", modules=["actions", "links"])
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
+    assert not at.exception, at.exception
+    assert not [m for m in at.metric if "Time spent" in m.label]
+    next(b for b in at.button if b.label == "Save changes").click().run()
+    assert not at.exception, at.exception
+    with db_session() as s:
+        p = P.get_project(s, 1)
+        assert P.module_enabled(p, "actions") and P.module_enabled(p, "links")
 
 
 def test_page_shows_validation_error_for_empty_name():

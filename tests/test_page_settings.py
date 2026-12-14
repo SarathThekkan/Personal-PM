@@ -86,7 +86,7 @@ def test_export_selection_leaves_out_notes_and_ai_registers(session):
     p = P.create_project(session, name="Alpha")
     R.create_action(session, p.id, "A1")
     N.save_note(session, p.id, "=private")
-    assert not {"ai_tools", "ai_sessions", "notes"} & set(E.EXPORT_CHOICES)
+    assert not {"ai_tools", "ai_sessions", "links", "outputs", "notes"} & set(E.EXPORT_CHOICES)
     plain = E.export_selected(session, ["projects", "actions"])
     assert list(plain) == ["projects", "actions"]
     with_notes = E.export_selected(session, ["actions"], include_notes=True)

@@ -48,11 +48,10 @@ def _card(action, project_name: str, today: date) -> None:
         due = ""
         if action.due_date:
             due = C.chip_html(f"due {action.due_date}", "breach" if late else "neutral")
-        ai = C.status_chip_html("AI") if action.ai_generated else ""
         st.html(
             f'<div class="pm-cardid">{C.esc(action.business_id)}</div>'
             f'<div class="pm-cardtitle">{C.esc(action.title)}</div>'
-            f'<div class="pm-cardmeta">{chips} {due} {ai}</div>'
+            f'<div class="pm-cardmeta">{chips} {due}</div>'
             f'<div class="pm-cardmeta">{C.esc(project_name)}'
             + (f" · {C.esc(action.owner)}" if action.owner else "") + "</div>")
         st.selectbox("Move to", domain.BOARD_STATUSES,

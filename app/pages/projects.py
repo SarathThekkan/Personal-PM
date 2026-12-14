@@ -12,7 +12,7 @@ from app.utils.ui import PROJECT_KEY, page_header
 
 page_header("Projects", "Create, edit, archive and reopen projects.")
 
-ALL_MODULES = domain.PERSONAL_MODULES
+ALL_MODULES = ("actions", "milestones")  # the modules that still have a page
 MODULE_LABELS = {m: m.replace("_", " ").title() for m in ALL_MODULES}
 
 
@@ -34,8 +34,7 @@ def _create_form() -> None:
         target = c7.date_input("Target date (optional)", value=None)
         modules = st.multiselect(
             "Enabled modules", list(ALL_MODULES),
-            default=list(domain.DEFAULT_PERSONAL_MODULES), format_func=MODULE_LABELS.get,
-            help="Modules that do not belong to the chosen track are ignored.",
+            default=list(ALL_MODULES), format_func=MODULE_LABELS.get,
         )
         if st.form_submit_button("Create project"):
             modules = [m for m in modules if m in domain.MODULES_BY_TRACK[track]]
@@ -78,15 +77,11 @@ def _table(session) -> list:
 
 def _health_panel(session, project) -> None:
     h = health_service.project_health(session, project, date.today(), get_settings().stale_days)
-    c1, c2, c3 = st.columns(3)
+    c1, c2 = st.columns(2)
     c1.metric("Last activity", str(h.last_activity) if h.last_activity else "none recorded")
-    c2.metric("Time spent (min)", h.minutes_spent if h.minutes_spent is not None else "unknown")
-    c3.metric("Open / overdue actions", f"{h.open_actions} / {h.overdue_actions}")
+    c2.metric("Open / overdue actions", f"{h.open_actions} / {h.overdue_actions}")
     if h.stale:
         st.warning("Stale: this Active project has had no recent activity.")
-    if h.sessions_without_duration:
-        st.caption(f"{h.sessions_without_duration} session(s) have no recorded duration "
-                   "(incomplete data, not zero).")
 
 
 def _edit_form(session, project) -> None:
@@ -118,9 +113,10 @@ def _edit_form(session, project) -> None:
         c6, c7 = st.columns(2)
         start = c6.date_input("Start date", value=project.start_date)
         target = c7.date_input("Target date (optional)", value=project.target_date)
+        enabled = svc.enabled_modules(project)
         modules = st.multiselect(
-            "Enabled modules", list(domain.MODULES_BY_TRACK[project.track]),
-            default=svc.enabled_modules(project), format_func=MODULE_LABELS.get)
+            "Enabled modules", list(ALL_MODULES),
+            default=[m for m in enabled if m in ALL_MODULES], format_func=MODULE_LABELS.get)
         saved = st.form_submit_button("Save changes")
     if saved:
         try:
@@ -129,12 +125,10 @@ def _edit_form(session, project) -> None:
                 priority=priority, goal=goal or None, definition_of_done=done or None,
                 category=category or None, status=status, next_action=next_action or None,
                 start_date=start, target_date=target)
-            svc.set_modules(session, project.id, modules)
+            kept = [m for m in enabled if m not in ALL_MODULES]  # not offered, not dropped
+            svc.set_modules(session, project.id, modules + kept)
             session.commit()
             st.success("Saved.")
-            if status == "Completed":
-                for out in health_service.unreviewed_outputs(session, project.id):
-                    st.warning(f"Output {out.business_id} “{out.title}” is still Not reviewed.")
         except ValidationError as exc:
             session.rollback()
             st.error(str(exc))

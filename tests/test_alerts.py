@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 import pytest
 
-from app.config import AlertThresholds, ensure_data_folders
+from app.config import ensure_data_folders
 from app.integrations import backup as B
 from app.services import alerts as A
 from app.services import milestones as M
@@ -39,15 +39,9 @@ def test_paused_project_not_stale(session, settings):
     assert A.compute_alerts(session, TODAY, settings) == []
 
 
-def test_unreviewed_output_reminder_respects_threshold(session, settings):
+def test_no_output_review_reminder(session, settings):
     p = P.create_project(session, name="p", status="Planned")
-    o = R.create_output(session, p.id, "report")
-    o.created_at = datetime(2026, 12, 10)  # 10 days old
-    assert ("Review reminder", "warning") in kinds(A.compute_alerts(session, TODAY, settings))
-    lenient = ensure_data_folders(settings.data_dir)
-    lenient = type(lenient)(**{**lenient.__dict__, "alerts": AlertThresholds(output_review_days=30)})
-    assert A.compute_alerts(session, TODAY, lenient) == []
-    R.update_output(session, o.id, verification_status="Reviewed")
+    R.create_output(session, p.id, "report").created_at = datetime(2026, 1, 1)
     assert A.compute_alerts(session, TODAY, settings) == []
 
 
@@ -81,9 +75,9 @@ def test_breaches_sorted_before_warnings(session, settings):
 
 
 def test_thresholds_read_from_toml(tmp_path):
-    (tmp_path / "config.local.toml").write_text("[alerts]\noutput_review_days = 3\nbogus = 1\nmilestone_days = 'x'\n", encoding="utf-8")
+    (tmp_path / "config.local.toml").write_text("[alerts]\nmilestone_days = 3\nbogus = 1\nclient_review_days = 'x'\n", encoding="utf-8")
     s = ensure_data_folders(tmp_path / "d", repo_root=tmp_path)
-    assert s.alerts.output_review_days == 3 and s.alerts.milestone_days == 7
+    assert s.alerts.milestone_days == 3 and s.alerts.client_review_days == 14
 
 
 

@@ -41,7 +41,6 @@ def _show() -> None:
             "ID": m.business_id, "Milestone": m.name, "Status": m.status,
             "Start": m.start_date, "Target": m.target_date, "Achieved": m.achieved_on,
             "Overdue": "yes" if svc.is_overdue(m, today) else "",
-            "Source": "AI-generated" if m.ai_generated else "",
         } for m in rows]), hide_index=True, width="stretch")
         labels = {f"{m.business_id} · {m.name}": m.id for m in rows}
         pick = st.selectbox("Milestone to change", list(labels))

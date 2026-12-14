@@ -16,8 +16,8 @@ from app.services import registers as reg
 REGISTERS = (
     "projects", "actions", "decisions", "lessons", "ai_tools", "ai_sessions", "links", "outputs", "milestones",
 )
-# What the Settings page offers. AI sessions and tools are not wanted there (Q-002).
-EXPORT_CHOICES = tuple(r for r in REGISTERS if r not in ("ai_tools", "ai_sessions"))
+# What the Settings page offers: only records that still have a page (Q-002).
+EXPORT_CHOICES = tuple(r for r in REGISTERS if r not in ("ai_tools", "ai_sessions", "links", "outputs"))
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 
 

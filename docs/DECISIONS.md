@@ -9,3 +9,4 @@
 | 2026-12-14 | The Settings page includes Restore, behind a confirmation tick | The user manual and the upgrade error message already promise it | Export and backup only |
 | 2026-12-14 | SQLite connections are not pooled | An open pooled connection blocks a restore on Windows | Dispose pools before restoring |
 | 2026-12-14 | Decisions and lessons are added from one small form on the cockpit, dated today | Restores the only way to feed the Notes card and weekly review without bringing back the Records pages | Separate Records pages; removing the cards |
+| 2026-12-14 | Links and outputs are no longer shown or exported; their tables stay | No page can add them since the fork | Rebuild entry pages; keep read-only columns |

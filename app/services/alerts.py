@@ -2,12 +2,12 @@
 
 Severity separates actual breaches from forecasts and warnings:
   breach  = the condition is true now (overdue, stale, backup failed)
-  warning = approaching or needs attention (milestone soon, review waiting)
+  warning = approaching (a milestone due soon)
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 
 from sqlalchemy.orm import Session
 
@@ -30,11 +30,6 @@ class Alert:
     project: str | None = None  # project business ID, when the alert belongs to one
 
 
-def _days(then: date | datetime, today: date) -> int:
-    day = then.date() if isinstance(then, datetime) else then
-    return (today - day).days
-
-
 def compute_alerts(session: Session, today: date, settings: Settings) -> list[Alert]:
     th = settings.alerts
     alerts: list[Alert] = []
@@ -49,12 +44,6 @@ def compute_alerts(session: Session, today: date, settings: Settings) -> list[Al
             alerts.append(Alert("Overdue action", BREACH,
                                 f"{a.business_id} “{a.title}” was due {a.due_date}.",
                                 p.business_id))
-        for o in health_service.unreviewed_outputs(session, p.id):
-            age = _days(o.created_at, today)
-            if age > th.output_review_days:
-                alerts.append(Alert("Review reminder", WARNING,
-                                    f"Output {o.business_id} “{o.title}” has been Not reviewed "
-                                    f"for {age} days.", p.business_id))
         for m in milestone_service.list_milestones(session, p.id):
             if milestone_service.is_overdue(m, today):
                 alerts.append(Alert("Overdue milestone", BREACH,

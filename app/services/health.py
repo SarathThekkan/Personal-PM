@@ -1,4 +1,4 @@
-"""Project health use cases: last activity, stale flag, time spent, closure review (SRS 5.9)."""
+"""Project health use cases: last activity, stale flag, time spent (SRS 5.9)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.calculations import actions as action_calc
 from app.calculations import health as calc
-from app.database.models import AIOutput, Project
+from app.database.models import Project
 from app.services import registers as reg
 
 
@@ -49,9 +49,3 @@ def project_health(
         open_actions=sum(a.board_status != "Done" for a in actions),
         overdue_actions=len(action_calc.overdue_actions(actions, today)),
     )
-
-
-def unreviewed_outputs(session: Session, project_id: int) -> list[AIOutput]:
-    """Outputs still 'Not reviewed', listed for attention at closure (SRS 5.9)."""
-    return [o for o in reg.list_outputs(session, project_id)
-            if o.verification_status == "Not reviewed"]
