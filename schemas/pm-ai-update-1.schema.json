@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal_pm.local/schemas/pm-ai-update-1.schema.json",
+  "title": "Personal PM AI update, version 1",
+  "type": "object",
+  "required": ["schema", "update_id", "project"],
+  "properties": {
+    "schema": { "const": "pm-ai-update/1" },
+    "update_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\-]{2,150}$" },
+    "created_at": { "type": ["string", "null"] },
+    "source": {
+      "type": ["object", "null"],
+      "properties": {
+        "tool": { "type": ["string", "null"], "maxLength": 80 },
+        "model": { "type": ["string", "null"], "maxLength": 80 },
+        "conversation_ref": { "type": ["string", "null"], "maxLength": 500 },
+        "workspace": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["project_id"],
+      "properties": {
+        "project_id": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "project_name": { "type": ["string", "null"] }
+      }
+    },
+    "project_profile": {
+      "type": ["object", "null"],
+      "properties": {
+        "goal": { "type": ["string", "null"], "maxLength": 2000 },
+        "definition_of_done": { "type": ["string", "null"], "maxLength": 2000 },
+        "category": { "type": ["string", "null"], "maxLength": 80 },
+        "priority": { "enum": ["Low", "Medium", "High", "Critical", null] },
+        "start_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "target_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "session": {
+      "type": ["object", "null"],
+      "properties": {
+        "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "objective": { "type": ["string", "null"] },
+        "outcome_summary": { "type": ["string", "null"] },
+        "duration_minutes": { "type": ["integer", "null"], "minimum": 0 },
+        "duration_basis": { "enum": ["reported", "timestamps", "unknown", null] }
+      }
+    },
+    "project_status": {
+      "type": ["object", "null"],
+      "properties": {
+        "proposed_status": {
+          "enum": ["Idea", "Planned", "Active", "Paused", "Blocked", "Completed", "Abandoned", null]
+        },
+        "status_reason": { "type": ["string", "null"] },
+        "next_action": { "type": ["string", "null"] },
+        "blockers": { "type": ["array", "null"], "items": { "type": "string" } },
+        "progress_note": { "type": ["string", "null"] }
+      }
+    },
+    "actions": {
+      "type": ["object", "null"],
+      "properties": {
+        "created": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["Backlog", "Next", "In progress", "Blocked", null] },
+              "priority": { "enum": ["Low", "Medium", "High", "Critical", null] },
+              "due_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+            }
+          }
+        },
+        "completed": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "evidence": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["code", "document", "design", "dataset", "prompt", "other", null] },
+          "location": { "type": ["string", "null"] },
+          "verification_status": {
+            "enum": ["Not reviewed", "Reviewed", "Tested", "Accepted", null]
+          },
+          "verification_note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "decisions": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["decision"],
+        "properties": {
+          "decision": { "type": "string", "minLength": 1 },
+          "rationale": { "type": ["string", "null"] },
+          "ai_input": { "type": ["boolean", "null"] }
+        }
+      }
+    },
+    "lessons": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["lesson"],
+        "properties": {
+          "lesson": { "type": "string", "minLength": 1 },
+          "category": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "links": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["target"],
+        "properties": {
+          "type": {
+            "enum": ["conversation", "claude_project", "artifact", "repository", "folder",
+                     "deployment", "other", null]
+          },
+          "target": { "type": "string", "minLength": 1 },
+          "description": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "milestones": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": ["string", "null"] },
+          "status": { "type": ["string", "null"] },
+          "start_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "target_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      }
+    },
+    "spend": {
+      "type": ["object", "null"],
+      "properties": {
+        "amount": { "type": ["number", "null"], "minimum": 0 },
+        "currency": { "type": ["string", "null"] },
+        "basis": { "enum": ["reported", "unknown", null] }
+      }
+    },
+    "confidential_data_included": { "type": ["boolean", "null"] }
+  }
+}

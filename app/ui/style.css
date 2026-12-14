@@ -1,0 +1,39 @@
+/* Personal PM UI: only what the Streamlit theme cannot do. Colours come from CSS variables that
+   components.inject_css() generates from app/ui/tokens.py. Every class has the pm- prefix. */
+html, body, [class*="st-"] { font-feature-settings: "tnum"; }
+.pm-title { font-size: 26px; font-weight: 700; color: var(--pm-text); margin: 0; line-height: 1.2; }
+.pm-subtitle { font-size: 13px; color: var(--pm-text-2); margin: 4px 0 0 0; }
+.pm-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pm-card-title { font-size: 15px; font-weight: 600; color: var(--pm-text); margin: 0 0 8px 0; }
+.pm-label { font-size: 12px; font-weight: 500; color: var(--pm-text-2); }
+.pm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 8px 0 16px 0; }
+.pm-kpi { background: var(--pm-card); border: 1px solid var(--pm-border); border-radius: 12px; padding: 14px 16px; }
+.pm-kpi-value { font-size: 28px; font-weight: 700; color: var(--pm-text); line-height: 1.15;
+  font-variant-numeric: tabular-nums; margin: 4px 0; }
+.pm-kpi-context { font-size: 12px; color: var(--pm-text-2); }
+.pm-delta--good { color: var(--pm-good); font-weight: 600; }
+.pm-delta--breach { color: var(--pm-breach); font-weight: 600; }
+.pm-chip { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px;
+  border-radius: 999px; white-space: nowrap; }
+.pm-bar { position: relative; height: 10px; background: var(--pm-track); border-radius: 5px; margin: 6px 0; }
+.pm-bar-fill { height: 100%; background: var(--pm-accent); border-radius: 5px; }
+.pm-bar-mark { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--pm-marker); }
+.pm-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--pm-text-2); }
+.pm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.pm-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.pm-swatch--line { width: 14px; height: 0; border-top: 2px solid; border-radius: 0; }
+.pm-swatch--dashed { border-top-style: dashed; }
+.pm-empty { color: var(--pm-text-2); font-size: 13px; text-align: center; padding: 28px 12px;
+  border: 1px dashed var(--pm-border); border-radius: 12px; }
+.pm-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--pm-text); }
+.pm-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--pm-text-2);
+  padding: 8px 10px; border-bottom: 1px solid var(--pm-border); }
+.pm-table td { padding: 10px; border-bottom: 1px solid var(--pm-border); vertical-align: middle; }
+.pm-scroll { overflow-x: auto; }
+[class*="st-key-pm-overdue"] { border-color: var(--pm-breach) !important; }
+.pm-colhead { display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+  font-weight: 600; color: var(--pm-text); padding: 6px 0; border-top: 3px solid var(--pm-col); margin-bottom: 6px; }
+.pm-colcount { font-size: 12px; color: var(--pm-text-2); font-weight: 500; }
+.pm-cardmeta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--pm-text-2); }
+.pm-cardid { font-size: 12px; color: var(--pm-text-2); font-weight: 600; }
+.pm-cardtitle { font-size: 13px; font-weight: 600; color: var(--pm-text); margin: 2px 0; }

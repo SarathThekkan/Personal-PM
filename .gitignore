@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Personal PM real data and local config - never commit
+PersonalPM_DATA/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+backups/
+exports/
+config.local.toml
+.env
+.env.*
+.personal_pm.json
+
+# Claude Code local state
+.claude/sync_log.json
+.claude/allow_extra_sync
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

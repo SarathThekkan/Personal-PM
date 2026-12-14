@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personal PM design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+.card{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:18px 20px;box-sizing:border-box;min-width:0}
+.ct{margin:0 0 14px;font-size:15px;font-weight:600;color:#172033}
+.lbl{font-size:12px;color:#5B6475;font-weight:500}
+.val{font-size:28px;font-weight:700;color:#172033;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:0}
+.sw div:first-child{height:52px;border-radius:8px;border:1px solid #E3E8EF}
+.zone{border:1.5px dashed #93A3BC;border-radius:10px;background:#F8FAFC;padding:12px 14px;font-size:13px;color:#334155}
+.btn{font:600 13px Inter,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:38px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2F4F8; font-family: Inter, system-ui, sans-serif; color: #172033; padding: 32px; box-sizing: border-box">
+<div style="max-width: 1376px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<header>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Personal PM design system</h1>
+<div style="margin-top: 4px; font-size: 14px; color: #5B6475; max-width: 900px">One shell, one grid, one meaning per colour. Every page uses these tokens and the five-row layout, so a number, a status or a chart looks the same wherever it appears.</div>
+</header>
+
+<section style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="card" style="flex: 1 1 420px">
+<h2 class="ct">Surfaces and text</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div class="sw"><div style="background: #0F2747"></div><strong>Navy</strong><span>#0F2747 · sidebar</span></div>
+<div class="sw"><div style="background: #F2F4F8"></div><strong>Ground</strong><span>#F2F4F8 · page</span></div>
+<div class="sw"><div style="background: #FFFFFF"></div><strong>Card</strong><span>#FFFFFF · border #E3E8EF</span></div>
+<div class="sw"><div style="background: #2563EB"></div><strong>Accent</strong><span>#2563EB · actions, actual</span></div>
+<div class="sw"><div style="background: #172033"></div><strong>Text</strong><span>#172033</span></div>
+<div class="sw"><div style="background: #5B6475"></div><strong>Secondary</strong><span>#5B6475</span></div>
+<div class="sw"><div style="background: #E8ECF2"></div><strong>Track</strong><span>#E8ECF2 · bar bg</span></div>
+<div class="sw"><div style="background: #1D3D69"></div><strong>Nav active</strong><span>#1D3D69</span></div>
+</div>
+</div>
+<div class="card" style="flex: 1 1 420px">
+<h2 class="ct">Status: one meaning everywhere</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div class="sw"><div style="background: #16A34A"></div><strong>Good</strong><span>On track, done, IFC, CPI ≥1</span></div>
+<div class="sw"><div style="background: #D97706"></div><strong>Warning</strong><span>Stale, in review, slipping</span></div>
+<div class="sw"><div style="background: #DC2626"></div><strong>Breach</strong><span>Overdue, blocked, critical</span></div>
+<div class="sw"><div style="background: #94A3B8"></div><strong>Neutral</strong><span>Planned, paused, backlog</span></div>
+</div>
+<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px"><span class="chip" style="background: #DCFCE7; color: #166534">On track</span><span class="chip" style="background: #FEF3C7; color: #92400E">Stale</span><span class="chip" style="background: #FEE2E2; color: #991B1B">Overdue</span><span class="chip" style="background: #DBEAFE; color: #1E40AF">Active</span><span class="chip" style="background: #E2E8F0; color: #334155">Paused</span><span class="chip" style="background: #EDE9FE; color: #5B21B6">AI-informed</span><span class="chip" style="background: #DC2626; color: #fff">Critical</span></div>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="card" style="flex: 1 1 420px">
+<h2 class="ct">Chart series (in this order)</h2>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+<div class="sw"><div style="background: #2563EB"></div><strong>1 Blue</strong><span>#2563EB</span></div>
+<div class="sw"><div style="background: #0D9488"></div><strong>2 Teal</strong><span>#0D9488</span></div>
+<div class="sw"><div style="background: #7C3AED"></div><strong>3 Violet</strong><span>#7C3AED</span></div>
+<div class="sw"><div style="background: #60A5FA"></div><strong>4 Sky</strong><span>#60A5FA</span></div>
+<div class="sw"><div style="background: #94A3B8"></div><strong>5 Slate</strong><span>#94A3B8</span></div>
+</div>
+<ul style="margin: 14px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: #334155">
+<li>Planned = slate, actual = blue, forecast = blue dashed. Always.</li>
+<li>Today, cut-off and data date = red dashed vertical line.</li>
+<li>Targets and plan values on bars = a thin dark marker.</li>
+<li>Status colours are never used as series colours.</li>
+</ul>
+</div>
+<div class="card" style="flex: 1 1 420px">
+<h2 class="ct">Type · Inter</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Page title</span><span class="lbl">26 / 700</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums">46.2%</span><span class="lbl">KPI value 28 / 700, tabular</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 15px; font-weight: 600">Card title</span><span class="lbl">15 / 600</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 13px">Body, table cells, lists</span><span class="lbl">13 / 400</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 12px; color: #5B6475; font-weight: 500">Labels, axis text, captions</span><span class="lbl">12 / 500 secondary</span></div>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2 class="ct">Page layout: five rows, same order on every page</h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<div class="zone" style="flex: 0 0 150px; background: #0F2747; color: #C9D6EA; border-color: #0F2747; display: flex; align-items: center; justify-content: center; text-align: center">Sidebar 232 px<br>grouped navigation</div>
+<div style="flex: 1 1 600px; display: flex; flex-direction: column; gap: 10px">
+<div class="zone"><strong>1 Header</strong> · title, context chips (cut-off, baseline, status), filters and buttons on the right. Primary button last.</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px"><div class="zone">2 KPI</div><div class="zone">KPI</div><div class="zone">KPI</div><div class="zone">KPI</div><div class="zone">KPI</div><div class="zone">KPI</div></div>
+<div style="display: flex; gap: 10px"><div class="zone" style="flex: 2"><strong>3 Primary chart</strong> · trend over time (2/3)</div><div class="zone" style="flex: 1">Composition (1/3)</div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div class="zone"><strong>4 Panel</strong> · breakdown</div><div class="zone">Panel · matrix or targets</div><div class="zone">Panel · due and overdue</div></div>
+<div class="zone"><strong>5 Register table</strong> · full width, ID links first, status chip, numbers right-aligned</div>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="card" style="flex: 1 1 260px">
+<h2 class="ct">KPI tile</h2>
+<div style="border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px"><div class="lbl">Overall progress</div><div class="val" style="margin-top: 6px">46.2%</div><div style="margin-top: 10px; height: 6px; background: #E8ECF2; border-radius: 3px; position: relative"><div style="width: 46.2%; height: 6px; background: #2563EB; border-radius: 3px"></div><div style="position: absolute; left: 51%; top: -3px; width: 2px; height: 12px; background: #172033"></div></div><div style="margin-top: 6px; font-size: 12px; color: #5B6475">Plan 51.0% · <span style="color: #B91C1C; font-weight: 600">−4.8 pts</span></div></div>
+<div style="margin-top: 10px; font-size: 12px; color: #5B6475">Label · value · one context line or chip. Unknown shows “–”, never 0.</div>
+</div>
+<div class="card" style="flex: 1 1 260px">
+<h2 class="ct">Buttons and inputs</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+<button class="btn" style="background: #2563EB; color: #fff; border: 1px solid #2563EB">Primary</button>
+<button class="btn" style="background: #fff; color: #172033; border: 1px solid #CBD5E1">Secondary</button>
+<button class="btn" style="background: transparent; color: #1D4ED8; border: 1px dashed #93A3BC">Show more</button>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6475">Filter<select style="font: 500 13px Inter, sans-serif; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #fff; min-height: 38px"><option>All projects</option></select></label>
+</div>
+<div style="margin-top: 10px; font-size: 12px; color: #5B6475">One primary button per page header.</div>
+</div>
+<div class="card" style="flex: 1 1 260px">
+<h2 class="ct">Progress with plan marker</h2>
+<div style="font-size: 13px"><div style="display: flex; justify-content: space-between; margin-bottom: 5px"><span>Procurement</span><span><strong>61%</strong> <span style="color: #5B6475">/ plan 70%</span></span></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px; position: relative"><div style="width: 61%; height: 10px; background: #2563EB; border-radius: 5px"></div><div style="position: absolute; left: 70%; top: -3px; width: 2px; height: 16px; background: #172033"></div></div></div>
+<div style="margin-top: 12px; font-size: 12px; color: #5B6475">Used for areas, disciplines, budgets and review times.</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

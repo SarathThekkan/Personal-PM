@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personal PM Portfolio dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+.card{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:18px 20px;box-sizing:border-box;min-width:0}
+.ct{margin:0 0 14px;font-size:15px;font-weight:600;color:#172033}
+.lbl{font-size:12px;color:#5B6475;font-weight:500}
+.val{font-size:28px;font-weight:700;color:#172033;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.nav a{display:block;padding:8px 12px;border-radius:8px;color:#C9D6EA;text-decoration:none;font-size:14px}
+.nav a:hover{color:#fff}
+.nav h6{margin:18px 12px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8FA3C0;font-weight:600}
+.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{text-align:left;font-size:12px;color:#5B6475;font-weight:600;padding:8px 10px;border-bottom:1px solid #E3E8EF;white-space:nowrap}
+.t td{padding:11px 10px;border-bottom:1px solid #EEF1F5;color:#172033;vertical-align:middle}
+.btn{font:600 13px Inter,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:38px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2F4F8; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #172033">
+<nav class="nav" aria-label="Main" style="flex: 1 1 232px; max-width: 100%; background: #0F2747; padding: 20px 12px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 12px 8px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #2563EB; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">E</div>
+<div><div style="color: #fff; font-weight: 700; font-size: 15px">Personal PM</div><div style="color: #8FA3C0; font-size: 12px">Project control</div></div>
+</div>
+<h6>Overview</h6>
+<a href="Main.dc.html" style="background: #1D3D69; color: #fff">Portfolio</a>
+<a href="#">Alerts <span style="float: right; background: #DC2626; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px">4</span></a>
+<a href="#">Weekly review</a>
+<h6>Work</h6>
+<a href="ProjectCockpit.dc.html">Project cockpit</a>
+<a href="ActionBoard.dc.html">Action board</a>
+<a href="#">Milestones</a>
+<h6>AI</h6>
+<a href="#">Sessions</a>
+<a href="#">Tools and spend</a>
+<a href="#">Prompt library</a>
+<a href="#">Update inbox <span style="float: right; background: #D97706; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px">2</span></a>
+<h6>Engineering</h6>
+<a href="Executive.dc.html">Executive dashboard</a>
+<a href="Schedule.dc.html">Schedule</a>
+<a href="Documents.dc.html">Documents</a>
+<h6>System</h6>
+<a href="#">Export and backup</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Portfolio</h1>
+<div style="margin-top: 4px; font-size: 13px; color: #5B6475">All personal projects · data as of 9 Dec 2026, 14:20</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6475">Scope<select style="font: 500 13px Inter, sans-serif; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #fff; min-height: 38px"><option>All active projects</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6475">Period<select style="font: 500 13px Inter, sans-serif; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 8px; background: #fff; min-height: 38px"><option>Last 8 weeks</option></select></label>
+<button class="btn" style="background: #fff; color: #172033; border: 1px solid #CBD5E1">Scan inbox</button>
+<button class="btn" style="background: #2563EB; color: #fff; border: 1px solid #2563EB">Log AI session</button>
+</div>
+</header>
+
+<section aria-label="Key figures" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px">
+<div class="card"><div class="lbl">Active projects</div><div class="val" style="margin-top: 6px">6</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">of 14 · 1 blocked, 2 paused</div></div>
+<div class="card"><div class="lbl">On track</div><div class="val" style="margin-top: 6px">67%</div><div style="margin-top: 10px; height: 6px; background: #E8ECF2; border-radius: 3px"><div style="width: 67%; height: 6px; background: #16A34A; border-radius: 3px"></div></div><div style="margin-top: 6px; font-size: 12px; color: #5B6475">4 of 6 active</div></div>
+<div class="card"><div class="lbl">Stale projects</div><div class="val" style="margin-top: 6px">1</div><div style="margin-top: 8px"><span class="chip" style="background: #FEF3C7; color: #92400E">No activity 16 days</span></div></div>
+<div class="card"><div class="lbl">Overdue actions</div><div class="val" style="margin-top: 6px; color: #B91C1C">3</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">5 more due this week</div></div>
+<div class="card"><div class="lbl">Outputs to review</div><div class="val" style="margin-top: 6px">5</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">Oldest waiting 9 days</div></div>
+<div class="card"><div class="lbl">AI spend · December</div><div class="val" style="margin-top: 6px">€46</div><div style="margin-top: 10px; height: 6px; background: #E8ECF2; border-radius: 3px"><div style="width: 77%; height: 6px; background: #2563EB; border-radius: 3px"></div></div><div style="margin-top: 6px; font-size: 12px; color: #5B6475">77% of €60 budget</div></div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="card" style="flex: 2 1 520px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><h2 class="ct">AI sessions per week</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #5B6475"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #2563EB"></span> Claude Code</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #0D9488"></span> Claude chat</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #7C3AED"></span> ChatGPT</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #94A3B8"></span> Copilot</span></div></div>
+<svg viewBox="0 0 640 230" role="img" aria-label="Stacked bar chart of AI sessions per week, weeks 43 to 50, peaking at 12 in week 49" style="width: 100%; height: auto; display: block">
+<g stroke="#EEF1F5"><line x1="40" y1="200" x2="630" y2="200"></line><line x1="40" y1="144" x2="630" y2="144"></line><line x1="40" y1="88" x2="630" y2="88"></line><line x1="40" y1="32" x2="630" y2="32"></line></g>
+<g fill="#5B6475" font-size="11" text-anchor="end"><text x="32" y="204">0</text><text x="32" y="148">4</text><text x="32" y="92">8</text><text x="32" y="36">12</text></g>
+<g fill="#2563EB"><rect x="55" y="158" width="44" height="42"></rect><rect x="129" y="144" width="44" height="56"></rect><rect x="202" y="172" width="44" height="28"></rect><rect x="276" y="130" width="44" height="70"></rect><rect x="350" y="116" width="44" height="84"></rect><rect x="424" y="144" width="44" height="56"></rect><rect x="497" y="102" width="44" height="98"></rect><rect x="571" y="130" width="44" height="70"></rect></g>
+<g fill="#0D9488"><rect x="55" y="130" width="44" height="28"></rect><rect x="129" y="116" width="44" height="28"></rect><rect x="202" y="130" width="44" height="42"></rect><rect x="276" y="102" width="44" height="28"></rect><rect x="350" y="74" width="44" height="42"></rect><rect x="424" y="130" width="44" height="14"></rect><rect x="497" y="60" width="44" height="42"></rect><rect x="571" y="102" width="44" height="28"></rect></g>
+<g fill="#7C3AED"><rect x="55" y="116" width="44" height="14"></rect><rect x="202" y="116" width="44" height="14"></rect><rect x="276" y="88" width="44" height="14"></rect><rect x="424" y="116" width="44" height="14"></rect><rect x="497" y="46" width="44" height="14"></rect></g>
+<g fill="#94A3B8"><rect x="129" y="102" width="44" height="14"></rect><rect x="202" y="102" width="44" height="14"></rect><rect x="350" y="60" width="44" height="14"></rect><rect x="497" y="32" width="44" height="14"></rect></g>
+<g fill="#172033" font-size="12" font-weight="600" text-anchor="middle"><text x="77" y="110">6</text><text x="151" y="96">7</text><text x="224" y="96">7</text><text x="298" y="82">8</text><text x="372" y="54">10</text><text x="446" y="110">6</text><text x="519" y="26">12</text><text x="593" y="96">7</text></g>
+<g fill="#5B6475" font-size="11" text-anchor="middle"><text x="77" y="220">W43</text><text x="151" y="220">W44</text><text x="224" y="220">W45</text><text x="298" y="220">W46</text><text x="372" y="220">W47</text><text x="446" y="220">W48</text><text x="519" y="220">W49</text><text x="593" y="220">W50 (now)</text></g>
+</svg>
+</div>
+<div class="card" style="flex: 1 1 300px">
+<h2 class="ct">Projects by status</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<svg viewBox="0 0 160 160" role="img" aria-label="Donut chart: 6 active, 2 paused, 1 blocked, 3 completed, 2 ideas" style="width: 160px; height: 160px; flex: none">
+<g transform="rotate(-90 80 80)" fill="none" stroke-width="22">
+<circle cx="80" cy="80" r="60" stroke="#2563EB" stroke-dasharray="161.57 376.99"></circle>
+<circle cx="80" cy="80" r="60" stroke="#94A3B8" stroke-dasharray="53.86 376.99" stroke-dashoffset="-161.57"></circle>
+<circle cx="80" cy="80" r="60" stroke="#DC2626" stroke-dasharray="26.93 376.99" stroke-dashoffset="-215.43"></circle>
+<circle cx="80" cy="80" r="60" stroke="#16A34A" stroke-dasharray="80.78 376.99" stroke-dashoffset="-242.36"></circle>
+<circle cx="80" cy="80" r="60" stroke="#7C3AED" stroke-dasharray="53.86 376.99" stroke-dashoffset="-323.14"></circle>
+</g>
+<text x="80" y="80" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">14</text>
+<text x="80" y="98" text-anchor="middle" font-size="11" fill="#5B6475">projects</text>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; flex: 1 1 120px">
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #2563EB"></span> Active</span><strong>6</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #94A3B8"></span> Paused</span><strong>2</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #DC2626"></span> Blocked</span><strong>1</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #16A34A"></span> Completed</span><strong>3</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #7C3AED"></span> Idea</span><strong>2</strong></div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<div class="card">
+<h2 class="ct">Action flow</h2>
+<div style="display: flex; height: 14px; border-radius: 7px; overflow: hidden"><div style="width: 24.1%; background: #94A3B8"></div><div style="width: 10.3%; background: #60A5FA"></div><div style="width: 8.6%; background: #2563EB"></div><div style="width: 3.4%; background: #DC2626"></div><div style="width: 53.6%; background: #16A34A"></div></div>
+<div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 13px">
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #94A3B8"></span> Backlog</span><strong>14</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #60A5FA"></span> Next</span><strong>6</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #2563EB"></span> In progress</span><strong>5</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #DC2626"></span> Blocked</span><strong>2</strong></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #16A34A"></span> Done</span><strong>31</strong></div>
+</div>
+<div style="margin-top: 16px" class="lbl">Done per day · last 14 days</div>
+<svg viewBox="0 0 280 60" role="img" aria-label="Line chart of actions done per day over 14 days, between 0 and 5" style="width: 100%; height: 60px; display: block; margin-top: 6px">
+<polyline fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linejoin="round" points="5,46 25,56 45,36 65,26 85,46 105,56 125,56 145,36 165,16 185,26 205,46 225,36 245,6 265,26"></polyline>
+</svg>
+</div>
+<div class="card">
+<h2 class="ct">AI spend by month</h2>
+<svg viewBox="0 0 360 200" role="img" aria-label="Bar chart of monthly AI spend July to December against a 60 euro budget; November was over budget at 63 euro" style="width: 100%; height: auto; display: block">
+<g stroke="#EEF1F5"><line x1="40" y1="170" x2="355" y2="170"></line><line x1="40" y1="113.75" x2="355" y2="113.75"></line></g>
+<line x1="40" y1="57.5" x2="355" y2="57.5" stroke="#172033" stroke-width="1.5" stroke-dasharray="5 4"></line>
+<text x="355" y="50" text-anchor="end" font-size="11" fill="#172033">Budget €60</text>
+<g fill="#5B6475" font-size="11" text-anchor="end"><text x="32" y="174">€0</text><text x="32" y="118">€30</text><text x="32" y="61">€60</text></g>
+<g fill="#2563EB"><rect x="50" y="98.75" width="30" height="71.25"></rect><rect x="102" y="93.1" width="30" height="76.9"></rect><rect x="153" y="72.5" width="30" height="97.5"></rect><rect x="205" y="81.9" width="30" height="88.1"></rect><rect x="308" y="83.75" width="30" height="86.25" fill="#93C5FD"></rect></g>
+<rect x="257" y="51.9" width="30" height="118.1" fill="#DC2626"></rect>
+<g fill="#5B6475" font-size="11" text-anchor="middle"><text x="65" y="188">Jul</text><text x="117" y="188">Aug</text><text x="168" y="188">Sep</text><text x="220" y="188">Oct</text><text x="272" y="188">Nov</text><text x="323" y="188">Dec*</text></g>
+</svg>
+<div style="font-size: 12px; color: #5B6475">* Month to date. Red = over budget. Includes €3 unallocated subscriptions.</div>
+</div>
+<div class="card">
+<h2 class="ct">Due soon and overdue</h2>
+<div class="lbl" style="margin-bottom: 8px">Overdue</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACT-0017</a> Order sensor parts<br><span style="color: #5B6475; font-size: 12px">PER-003 Weather station</span></span><span class="chip" style="background: #FEE2E2; color: #991B1B">3 days late</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACT-0051</a> Review prompt v3<br><span style="color: #5B6475; font-size: 12px">PER-004 Recipe planner</span></span><span class="chip" style="background: #FEE2E2; color: #991B1B">2 days late</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACT-0042</a> Document inbox importer<br><span style="color: #5B6475; font-size: 12px">PER-001 Personal PM build</span></span><span class="chip" style="background: #FEE2E2; color: #991B1B">1 day late</span></div>
+</div>
+<div class="lbl" style="margin: 16px 0 8px">Next 7 days</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">MS-004</a> Release v0.2<br><span style="color: #5B6475; font-size: 12px">PER-001 Personal PM build</span></span><span class="chip" style="background: #DBEAFE; color: #1E40AF">12 Dec</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACT-0058</a> Calibrate humidity sensor<br><span style="color: #5B6475; font-size: 12px">PER-003 Weather station</span></span><span class="chip" style="background: #DBEAFE; color: #1E40AF">14 Dec</span></div>
+</div>
+</div>
+</section>
+
+<section class="card" style="padding-bottom: 8px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline"><h2 class="ct">Active projects</h2><a href="#" style="font-size: 13px">Show paused and blocked (3)</a></div>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th>ID</th><th>Project</th><th>Health</th><th>Next action</th><th>Last activity</th><th style="text-align: right">Open / overdue</th><th>Main tools</th><th style="text-align: right">Spend MTD</th></tr></thead>
+<tbody>
+<tr><td><a href="ProjectCockpit.dc.html">PER-001</a></td><td style="font-weight: 600">Personal PM build</td><td><span class="chip" style="background: #DCFCE7; color: #166534">On track</span></td><td>T28 WBS register</td><td>Today</td><td style="text-align: right">12 / 1</td><td>Claude Code</td><td style="text-align: right">€21</td></tr>
+<tr><td><a href="#">PER-002</a></td><td style="font-weight: 600">Garden irrigation controller</td><td><span class="chip" style="background: #FEF3C7; color: #92400E">Stale</span></td><td>Choose valve driver</td><td>16 days ago</td><td style="text-align: right">4 / 0</td><td>Claude</td><td style="text-align: right">€3</td></tr>
+<tr><td><a href="#">PER-003</a></td><td style="font-weight: 600">Home weather station</td><td><span class="chip" style="background: #FEE2E2; color: #991B1B">At risk</span></td><td>Order sensor parts</td><td>2 days ago</td><td style="text-align: right">6 / 1</td><td>ChatGPT, Claude</td><td style="text-align: right">€8</td></tr>
+<tr><td><a href="#">PER-004</a></td><td style="font-weight: 600">Recipe planner app</td><td><span class="chip" style="background: #DCFCE7; color: #166534">On track</span></td><td>Review prompt v3</td><td>Yesterday</td><td style="text-align: right">5 / 1</td><td>Cursor, Claude</td><td style="text-align: right">€9</td></tr>
+<tr><td><a href="#">PER-007</a></td><td style="font-weight: 600">Blog site redesign</td><td><span class="chip" style="background: #DCFCE7; color: #166534">On track</span></td><td>Write about page</td><td>3 days ago</td><td style="text-align: right">3 / 0</td><td>Claude</td><td style="text-align: right">€2</td></tr>
+<tr><td><a href="#">PER-008</a></td><td style="font-weight: 600">3D printer enclosure</td><td><span class="chip" style="background: #DCFCE7; color: #166534">On track</span></td><td>Print hinge test</td><td>4 days ago</td><td style="text-align: right">2 / 0</td><td>Claude</td><td style="text-align: right">€0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1440}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

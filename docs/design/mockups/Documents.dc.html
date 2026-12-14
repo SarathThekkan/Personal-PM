@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personal PM Document control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+.card{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:18px 20px;box-sizing:border-box;min-width:0}
+.ct{margin:0 0 14px;font-size:15px;font-weight:600;color:#172033}
+.lbl{font-size:12px;color:#5B6475;font-weight:500}
+.val{font-size:28px;font-weight:700;color:#172033;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.nav a{display:block;padding:8px 12px;border-radius:8px;color:#C9D6EA;text-decoration:none;font-size:14px}
+.nav a:hover{color:#fff}
+.nav h6{margin:18px 12px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8FA3C0;font-weight:600}
+.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{text-align:left;font-size:12px;color:#5B6475;font-weight:600;padding:8px 10px;border-bottom:1px solid #E3E8EF;white-space:nowrap}
+.t td{padding:10px;border-bottom:1px solid #EEF1F5;color:#172033;vertical-align:middle}
+.sel{font:500 13px Inter,sans-serif;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;min-height:38px}
+.btn{font:600 13px Inter,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:38px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2F4F8; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #172033">
+<nav class="nav" aria-label="Main" style="flex: 1 1 232px; max-width: 100%; background: #0F2747; padding: 20px 12px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 12px 8px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #2563EB; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">E</div>
+<div><div style="color: #fff; font-weight: 700; font-size: 15px">Personal PM</div><div style="color: #8FA3C0; font-size: 12px">Project control</div></div>
+</div>
+<h6>Overview</h6>
+<a href="Main.dc.html">Portfolio</a>
+<a href="#">Alerts <span style="float: right; background: #DC2626; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px">4</span></a>
+<a href="#">Weekly review</a>
+<h6>Work</h6>
+<a href="ProjectCockpit.dc.html">Project cockpit</a>
+<a href="ActionBoard.dc.html">Action board</a>
+<a href="#">Milestones</a>
+<h6>AI</h6>
+<a href="#">Sessions</a>
+<a href="#">Tools and spend</a>
+<a href="#">Prompt library</a>
+<a href="#">Update inbox <span style="float: right; background: #D97706; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px">2</span></a>
+<h6>Engineering</h6>
+<a href="Executive.dc.html">Executive dashboard</a>
+<a href="Schedule.dc.html">Schedule</a>
+<a href="Documents.dc.html" style="background: #1D3D69; color: #fff">Documents</a>
+<h6>System</h6>
+<a href="#">Export and backup</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Document control</h1>
+<span class="chip" style="background: #E2E8F0; color: #334155">Cut-off 30 Nov 2026</span>
+</div>
+<div style="margin-top: 4px; font-size: 13px; color: #5B6475">ENG-001 · Engineering deliverables register · weighted progress</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6475">Area<select class="sel"><option>All areas</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6475">Discipline<select class="sel"><option>All disciplines</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6475">Status<select class="sel"><option>All statuses</option></select></label>
+<button class="btn" style="background: #2563EB; color: #fff; border: 1px solid #2563EB">Import register</button>
+</div>
+</header>
+
+<section aria-label="Key figures" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px">
+<div class="card"><div class="lbl">Deliverables</div><div class="val" style="margin-top: 6px">500</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">6 disciplines · 11 cancelled</div></div>
+<div class="card"><div class="lbl">Weighted progress</div><div class="val" style="margin-top: 6px">72.4%</div><div style="margin-top: 10px; height: 6px; background: #E8ECF2; border-radius: 3px; position: relative"><div style="width: 72.4%; height: 6px; background: #2563EB; border-radius: 3px"></div><div style="position: absolute; left: 78%; top: -3px; width: 2px; height: 12px; background: #172033"></div></div><div style="margin-top: 6px; font-size: 12px; color: #5B6475">Plan 78.0% · <span style="color: #B91C1C; font-weight: 600">−5.6 pts</span></div></div>
+<div class="card"><div class="lbl">Issued for construction</div><div class="val" style="margin-top: 6px">286</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">57% of deliverables</div></div>
+<div class="card"><div class="lbl">In client review</div><div class="val" style="margin-top: 6px">74</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">Average 11.2 days</div></div>
+<div class="card"><div class="lbl">Overdue submissions</div><div class="val" style="margin-top: 6px; color: #B91C1C">12</div><div style="margin-top: 8px; font-size: 12px; color: #5B6475">5 on critical path</div></div>
+<div class="card"><div class="lbl">Open client comments</div><div class="val" style="margin-top: 6px">9</div><div style="margin-top: 8px"><span class="chip" style="background: #FEF3C7; color: #92400E">3 code 3 returns</span></div></div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="card" style="flex: 2 1 520px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><h2 class="ct">Progress per month and cumulative</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #5B6475"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #CBD5E1"></span> Planned %</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #2563EB"></span> Actual %</span><span><span style="display: inline-block; width: 14px; height: 3px; background: #64748B; vertical-align: middle"></span> Cum. planned</span><span><span style="display: inline-block; width: 14px; height: 3px; background: #1E3A8A; vertical-align: middle"></span> Cum. actual</span></div></div>
+<svg viewBox="0 0 680 250" role="img" aria-label="Monthly and cumulative engineering progress June to December; cumulative actual 72.4 percent against 78 percent planned at the end of November" style="width: 100%; height: auto; display: block">
+<g stroke="#EEF1F5"><line x1="50" y1="220" x2="640" y2="220"></line><line x1="50" y1="175" x2="640" y2="175"></line><line x1="50" y1="130" x2="640" y2="130"></line><line x1="50" y1="85" x2="640" y2="85"></line><line x1="50" y1="40" x2="640" y2="40"></line></g>
+<g fill="#5B6475" font-size="11" text-anchor="end"><text x="42" y="224">0%</text><text x="42" y="134">10%</text><text x="42" y="44">20%</text></g>
+<g fill="#5B6475" font-size="11"><text x="646" y="224">0%</text><text x="646" y="134">50%</text><text x="646" y="44">100%</text></g>
+<g fill="#CBD5E1"><rect x="62" y="148" width="26" height="72"></rect><rect x="147" y="112" width="26" height="108"></rect><rect x="232" y="85" width="26" height="135"></rect><rect x="317" y="76" width="26" height="144"></rect><rect x="402" y="94" width="26" height="126"></rect><rect x="487" y="103" width="26" height="117"></rect><rect x="572" y="130" width="26" height="90"></rect></g>
+<g fill="#2563EB"><rect x="92" y="157" width="26" height="63"></rect><rect x="177" y="130" width="26" height="90"></rect><rect x="262" y="103" width="26" height="117"></rect><rect x="347" y="94" width="26" height="126"></rect><rect x="432" y="103" width="26" height="117"></rect><rect x="517" y="81.4" width="26" height="138.6"></rect></g>
+<polyline fill="none" stroke="#64748B" stroke-width="2.5" points="90,205.6 175,184 260,157 345,128.2 430,103 515,79.6 600,61.6"></polyline>
+<polyline fill="none" stroke="#1E3A8A" stroke-width="3" points="90,207.4 175,189.4 260,166 345,140.8 430,117.4 515,89.7"></polyline>
+<circle cx="515" cy="89.7" r="5" fill="#1E3A8A"></circle>
+<text x="508" y="66" text-anchor="end" font-size="12" font-weight="700" fill="#1E3A8A">72.4%</text><g fill="#5B6475" font-size="11" text-anchor="middle"><text x="90" y="240">Jun</text><text x="175" y="240">Jul</text><text x="260" y="240">Aug</text><text x="345" y="240">Sep</text><text x="430" y="240">Oct</text><text x="515" y="240">Nov</text><text x="600" y="240">Dec</text></g>
+</svg>
+</div>
+<div class="card" style="flex: 1 1 340px">
+<h2 class="ct">Deliverables by discipline</h2>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th>Discipline</th><th style="text-align: right">Total</th><th style="text-align: right">IFC</th><th style="text-align: right">Review</th><th style="min-width: 90px">Progress</th></tr></thead>
+<tbody>
+<tr><td>Mechanical</td><td style="text-align: right">160</td><td style="text-align: right">98</td><td style="text-align: right">22</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 78%; height: 8px; background: #2563EB; border-radius: 4px"></div></div><span style="font-size: 12px">78%</span></td></tr>
+<tr><td>Electrical</td><td style="text-align: right">120</td><td style="text-align: right">70</td><td style="text-align: right">18</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 74%; height: 8px; background: #2563EB; border-radius: 4px"></div></div><span style="font-size: 12px">74%</span></td></tr>
+<tr><td>Civil / structural</td><td style="text-align: right">90</td><td style="text-align: right">60</td><td style="text-align: right">12</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 80%; height: 8px; background: #2563EB; border-radius: 4px"></div></div><span style="font-size: 12px">80%</span></td></tr>
+<tr><td>Instrumentation</td><td style="text-align: right">70</td><td style="text-align: right">30</td><td style="text-align: right">14</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 61%; height: 8px; background: #2563EB; border-radius: 4px"></div></div><span style="font-size: 12px">61%</span></td></tr>
+<tr><td>Piping</td><td style="text-align: right">40</td><td style="text-align: right">20</td><td style="text-align: right">6</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 63%; height: 8px; background: #2563EB; border-radius: 4px"></div></div><span style="font-size: 12px">63%</span></td></tr>
+<tr><td>Architecture</td><td style="text-align: right">20</td><td style="text-align: right">8</td><td style="text-align: right">2</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 52%; height: 8px; background: #2563EB; border-radius: 4px"></div></div><span style="font-size: 12px">52%</span></td></tr>
+<tr style="font-weight: 700"><td>Total</td><td style="text-align: right">500</td><td style="text-align: right">286</td><td style="text-align: right">74</td><td>72.4%</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<div class="card">
+<h2 class="ct">By issue purpose</h2>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px">
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>For construction (IFC)</span><strong>286</strong></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px"><div style="width: 100%; height: 10px; background: #2563EB; border-radius: 5px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>For approval (IFA)</span><strong>182</strong></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px"><div style="width: 63.6%; height: 10px; background: #0D9488; border-radius: 5px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>For information (IFI)</span><strong>21</strong></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px"><div style="width: 7.3%; height: 10px; background: #7C3AED; border-radius: 5px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>Cancelled</span><strong>11</strong></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px"><div style="width: 3.8%; height: 10px; background: #94A3B8; border-radius: 5px"></div></div></div>
+</div>
+</div>
+<div class="card">
+<h2 class="ct">Review cycle time</h2>
+<div style="display: flex; flex-direction: column; gap: 16px; font-size: 13px">
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 5px"><span>Internal check</span><span><strong>3.4 d</strong> <span style="color: #5B6475">/ target 5</span></span></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px; position: relative"><div style="width: 17%; height: 10px; background: #16A34A; border-radius: 5px"></div><div style="position: absolute; left: 25%; top: -3px; width: 2px; height: 16px; background: #172033"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 5px"><span>Client review</span><span><strong>11.2 d</strong> <span style="color: #5B6475">/ target 10</span></span></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px; position: relative"><div style="width: 56%; height: 10px; background: #D97706; border-radius: 5px"></div><div style="position: absolute; left: 50%; top: -3px; width: 2px; height: 16px; background: #172033"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; margin-bottom: 5px"><span>Vendor documents</span><span><strong>16.8 d</strong> <span style="color: #5B6475">/ target 14</span></span></div><div style="height: 10px; background: #E8ECF2; border-radius: 5px; position: relative"><div style="width: 84%; height: 10px; background: #DC2626; border-radius: 5px"></div><div style="position: absolute; left: 70%; top: -3px; width: 2px; height: 16px; background: #172033"></div></div></div>
+<div style="font-size: 12px; color: #5B6475">Scale 0–20 days · marker = target</div>
+</div>
+</div>
+<div class="card">
+<h2 class="ct">Overdue submissions</h2>
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACC01-IN-DS-044</a><br><span style="color: #5B6475; font-size: 12px">Pressure transmitter datasheets</span></span><span class="chip" style="background: #FEE2E2; color: #991B1B">7 days</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACC01-ST-DRW-029</a><br><span style="color: #5B6475; font-size: 12px">Anchor bolt layout</span></span><span class="chip" style="background: #FEE2E2; color: #991B1B">5 days</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><span><a href="#">ACC01-EL-CAB-010</a><br><span style="color: #5B6475; font-size: 12px">Cable schedule MCC-3</span></span><span class="chip" style="background: #FEE2E2; color: #991B1B">2 days</span></div>
+<a href="#" style="font-size: 13px">Show 9 more</a>
+</div>
+</div>
+</section>
+
+<section class="card" style="padding-bottom: 8px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline"><h2 class="ct">Deliverables register</h2><span style="font-size: 13px; color: #5B6475">Showing 6 of 500 · <a href="#">Export to Excel</a></span></div>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th>Document number</th><th>Title</th><th>Discipline</th><th>Rev</th><th>Status</th><th style="text-align: right">Weight</th><th style="min-width: 110px">Progress</th><th>Planned</th><th>Last issue</th><th>Last client code</th></tr></thead>
+<tbody>
+<tr><td><a href="#">ACC01-ME-DRW-012</a></td><td>Fan deck general arrangement</td><td>Mechanical</td><td>C</td><td><span class="chip" style="background: #DCFCE7; color: #166534">IFC</span></td><td style="text-align: right">0.42%</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 100%; height: 8px; background: #16A34A; border-radius: 4px"></div></div></td><td>22 Oct</td><td>3 Nov</td><td>1 · Approved</td></tr>
+<tr><td><a href="#">ACC01-ST-DRW-031</a></td><td>Column base details</td><td>Civil / structural</td><td>B</td><td><span class="chip" style="background: #FEF3C7; color: #92400E">In review</span></td><td style="text-align: right">0.35%</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 70%; height: 8px; background: #2563EB; border-radius: 4px"></div></div></td><td>18 Dec</td><td>2 Dec</td><td>2 · With comments</td></tr>
+<tr><td><a href="#">ACC01-EL-SLD-002</a></td><td>Single-line diagram MCC-3</td><td>Electrical</td><td>1</td><td><span class="chip" style="background: #DBEAFE; color: #1E40AF">In progress</span></td><td style="text-align: right">0.30%</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 50%; height: 8px; background: #2563EB; border-radius: 4px"></div></div></td><td>15 Dec</td><td>20 Nov</td><td>–</td></tr>
+<tr><td><a href="#">ACC01-IN-DS-044</a></td><td>Pressure transmitter datasheets</td><td>Instrumentation</td><td>A</td><td><span class="chip" style="background: #FEE2E2; color: #991B1B">Overdue</span></td><td style="text-align: right">0.12%</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 30%; height: 8px; background: #2563EB; border-radius: 4px"></div></div></td><td>2 Dec</td><td>14 Nov</td><td>3 · Resubmit</td></tr>
+<tr><td><a href="#">ACC01-PI-ISO-118</a></td><td>Condensate return isometric</td><td>Piping</td><td>A</td><td><span class="chip" style="background: #FEF3C7; color: #92400E">In review</span></td><td style="text-align: right">0.08%</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"><div style="width: 70%; height: 8px; background: #2563EB; border-radius: 4px"></div></div></td><td>10 Dec</td><td>1 Dec</td><td>–</td></tr>
+<tr><td><a href="#">ACC01-ME-CAL-007</a></td><td>Fan blade load calculation</td><td>Mechanical</td><td>0</td><td><span class="chip" style="background: #E2E8F0; color: #334155">Not started</span></td><td style="text-align: right">0.20%</td><td><div style="height: 8px; background: #E8ECF2; border-radius: 4px"></div></td><td>20 Jan</td><td>–</td><td>–</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

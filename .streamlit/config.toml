@@ -1,0 +1,43 @@
+# Personal PM theme. Values mirror app/ui/tokens.py (tests/test_ui_tokens.py checks they match).
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#2563EB"
+backgroundColor = "#F2F4F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172033"
+linkColor = "#1D4ED8"
+borderColor = "#E3E8EF"
+baseRadius = "12px"
+font = "Inter, system-ui, sans-serif"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-400-normal.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-600-normal.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-700-normal.woff2"
+weight = 700
+
+[theme.sidebar]
+backgroundColor = "#0F2747"
+secondaryBackgroundColor = "#1D3D69"
+textColor = "#C9D6EA"
+primaryColor = "#60A5FA"
+borderColor = "#1D3D69"
