@@ -6,3 +6,5 @@
 | 2026-12-14 | Removed the AI-session quick capture, AI-tool filter and column, and "outputs to review" from the dashboards | The plan's goal drops AI-tool registers; data and tables are kept | Keep quick capture |
 | 2026-12-14 | P02 also deleted `utils/secrets.py`, `utils/notices.py`, `sample_data/` and `.personal_pm.example.json` | Only the removed AI-update code used them | Keep unused files |
 | 2026-12-14 | Sticky notes are never exported; no setting to enable export yet | P06 adds the export UI; an opt-in can go there if wanted | Add a config flag now |
+| 2026-12-14 | The Settings page includes Restore, behind a confirmation tick | The user manual and the upgrade error message already promise it | Export and backup only |
+| 2026-12-14 | SQLite connections are not pooled | An open pooled connection blocks a restore on Windows | Dispose pools before restoring |

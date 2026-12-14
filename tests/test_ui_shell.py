@@ -16,7 +16,7 @@ def names(sections):
 
 def test_sections_are_in_spec_order():
     assert [s for s, _ in shell.SECTIONS] == [
-        "Overview", "Work"]
+        "Overview", "Work", "Settings"]
 
 
 def test_every_item_uses_a_material_icon_and_no_emoji():

@@ -52,8 +52,8 @@ next_action = true
 - **Decisions and lessons**: mark decisions that AI informed; search lessons across
   projects.
 - **AI update inbox**: see below.
-- **Export and backup**: CSV or Excel export of any register (all projects or selected
-  ones); manual backup; restore.
+- **Export and backup** (Settings): Excel or CSV export (all projects or selected ones;
+  sticky notes only if you tick the box); manual backup; restore.
 
 ## Updating Personal PM from Claude (`/pm-update`)
 
@@ -73,7 +73,7 @@ starts and when you press **Scan inbox now**.
 
 ## Backup and restore
 
-**Export and backup → Backup and restore → Create backup now** writes a zip into
+**Settings → Export and backup → Create backup now** writes a zip into
 `backups/` containing the database and your project files. To restore, pick a backup, tick
 the confirmation box and press **Restore**. Personal PM first saves the current state as a
 `pre_restore` backup. Back up before upgrading the app.

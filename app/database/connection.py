@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sqlalchemy import DateTime, Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+from sqlalchemy.pool import NullPool
 
 
 def utcnow() -> datetime:
@@ -39,7 +40,8 @@ def _enable_foreign_keys(dbapi_connection, _record) -> None:
 
 
 def make_engine(url: str) -> Engine:
-    engine = create_engine(url, hide_parameters=True)
+    # No pooling: a pooled connection keeps the file open, and Windows then refuses a restore.
+    engine = create_engine(url, hide_parameters=True, poolclass=NullPool)
     if url.startswith("sqlite"):
         event.listen(engine, "connect", _enable_foreign_keys)
     return engine

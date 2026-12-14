@@ -172,7 +172,9 @@ def run_auto_backup(settings: Settings, now: datetime | None = None) -> BackupIn
 
 
 def list_backups(settings: Settings) -> list[Path]:
-    return sorted(settings.backups_dir.glob("pm_*.zip"), reverse=True)
+    """Newest first, by the time in the name (the label would otherwise decide the order)."""
+    return sorted(settings.backups_dir.glob("pm_*.zip"),
+                  key=lambda p: p.stem.split("_")[-1], reverse=True)
 
 
 def _safe_members(zf: zipfile.ZipFile) -> list[zipfile.ZipInfo]:

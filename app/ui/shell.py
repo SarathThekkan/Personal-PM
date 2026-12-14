@@ -33,6 +33,9 @@ SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
         NavItem("pages/actions.py", "Action board", "view_kanban"),
         NavItem("pages/milestones.py", "Milestones", "flag"),
     )),
+    ("Settings", (
+        NavItem("pages/settings.py", "Export and backup", "settings"),
+    )),
 )
 
 

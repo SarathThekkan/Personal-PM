@@ -1,6 +1,7 @@
 """Shared runtime wiring for the UI: settings, database, per-run sessions."""
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,14 +13,16 @@ from app.database.connection import make_engine, make_session_factory, sqlite_ur
 from app.integrations.backup import upgrade_database
 
 _FACTORIES: dict[str, sessionmaker] = {}
+_LOCK = threading.Lock()  # pages can load at the same time; upgrade and build the engine once
 
 
 def _factory_for(settings: Settings) -> sessionmaker:
     db_path = str(settings.database_path)
-    if db_path not in _FACTORIES:
-        upgrade_database(settings)  # backs up first when a migration is pending (T20)
-        _FACTORIES[db_path] = make_session_factory(make_engine(sqlite_url(Path(db_path))))
-    return _FACTORIES[db_path]
+    with _LOCK:
+        if db_path not in _FACTORIES:
+            upgrade_database(settings)  # backs up first when a migration is pending (T20)
+            _FACTORIES[db_path] = make_session_factory(make_engine(sqlite_url(Path(db_path))))
+        return _FACTORIES[db_path]
 
 
 def reset_database_cache() -> None:

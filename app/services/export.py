@@ -9,12 +9,15 @@ import pandas as pd
 from sqlalchemy.orm import Session
 
 from app.services import milestones as milestone_service
+from app.services import notes as note_service
 from app.services import projects as project_service
 from app.services import registers as reg
 
 REGISTERS = (
     "projects", "actions", "decisions", "lessons", "ai_tools", "ai_sessions", "links", "outputs", "milestones",
 )
+# What the Settings page offers. AI sessions and tools are not wanted there (Q-002).
+EXPORT_CHOICES = tuple(r for r in REGISTERS if r not in ("ai_tools", "ai_sessions"))
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -132,3 +135,27 @@ def to_xlsx_bytes(frames: dict[str, pd.DataFrame]) -> bytes:
 
 def export_all(session: Session, **filters: Any) -> dict[str, pd.DataFrame]:
     return {name: register_frame(session, name, **filters) for name in REGISTERS}
+
+
+def _notes_frame(session: Session, project_ids: list[int] | None,
+                 include_archived: bool) -> pd.DataFrame:
+    rows = []
+    for p in project_service.list_projects(session, include_archived=include_archived):
+        if project_ids is not None and p.id not in project_ids:
+            continue
+        text = note_service.get_note(session, p.id)
+        if text:
+            rows.append({"Project ID": p.business_id, "Note": text})
+    return pd.DataFrame(rows, columns=["Project ID", "Note"])
+
+
+def export_selected(
+    session: Session, registers: list[str], *, project_ids: list[int] | None = None,
+    include_archived: bool = False, include_notes: bool = False,
+) -> dict[str, pd.DataFrame]:
+    """The chosen registers. Sticky notes are private and only added when asked for."""
+    frames = {name: register_frame(session, name, project_ids=project_ids,
+                                   include_archived=include_archived) for name in registers}
+    if include_notes:
+        frames["sticky_notes"] = _notes_frame(session, project_ids, include_archived)
+    return frames
