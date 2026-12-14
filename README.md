@@ -20,10 +20,12 @@ python -m pip install -r requirements.txt
 python -m streamlit run app/main.py
 ```
 
-On Windows you can double-click `run_personal_pm.bat` (renamed in task P07).
+On Windows you can double-click `run_personal_pm.bat`.
+
+More: [user manual](docs/USER_MANUAL.md), [specification](docs/SPEC.md).
 
 ## Your data
 
 Real data lives **outside** this repository, in the sibling folder
-`../PersonalPM_DATA` (renamed in task P07). Never commit it.
+`../PersonalPM_DATA`. Never commit it.
 `python scripts/check_public_safety.py` checks the repository before every push.

@@ -1,26 +1,24 @@
-# Owner guide — running Personal PM development with Claude Code
+# Owner guide
 
-## One-time setup (about 20 minutes)
+## Use the app
 
-1. Install Python 3.12 or later, Git, GitHub CLI (`gh`), and Claude Code.
-2. Run `gh auth login` and sign in to GitHub.
-3. Answer Q-001 in `docs/OWNER_QUESTIONS.md` (repo name, license).
-4. Open a terminal in this folder and start `claude`.
+See [the user manual](USER_MANUAL.md). What the app is for: [SPEC.md](SPEC.md).
 
-## Daily routine (two sync windows)
+## Develop with Claude Code
 
-- Start a session: `/pm-next` (optionally add a goal, e.g.
-  "/pm-next finish week 1"). Claude pulls in window 1, then works
-  task by task, committing locally.
-- End of day: Claude runs `/pm-sync push` (window 2) and
-  `/pm-update`, which drops a session file into your Personal PM inbox.
-- You only need to look at `docs/OWNER_QUESTIONS.md` when Claude tells
-  you a question is open. Progress is in `docs/PROGRESS.md`.
+One-time setup: install Python 3.12 or later, Git, GitHub CLI (`gh`) and Claude Code, run
+`gh auth login`, then start `claude` in the repository folder.
 
-For fewer permission prompts you can run Claude Code in auto mode; the
-deny rules in `.claude/settings.json` and the sync guard still apply.
+- Start a session with `/pm-next`, optionally with a goal. Claude works task by task and
+  commits locally.
+- GitHub sync is limited to two 30-minute windows a day. `/pm-sync pull` or `/pm-sync push`
+  uses one.
+- Questions for you are in [OWNER_QUESTIONS.md](OWNER_QUESTIONS.md); progress is in
+  [PROGRESS.md](PROGRESS.md); design choices are in [DECISIONS.md](DECISIONS.md).
 
-## Allowing an extra sync on one day
+The deny rules in `.claude/settings.json` and the sync guard apply in every permission mode.
 
-Create `.claude/allow_extra_sync` containing today's date, for example
-`2026-12-09`. It is ignored by Git and only works for that date.
+## Allow an extra sync on one day
+
+Create `.claude/allow_extra_sync` containing today's date, for example `2026-12-09`. Git ignores
+it, and it works only for that date.
