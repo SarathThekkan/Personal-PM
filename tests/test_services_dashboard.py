@@ -28,13 +28,6 @@ def world(session):
     return a, b, c, arch, claude
 
 
-def test_sessions_per_week_by_tool(session, world):
-    ws = D.sessions_per_week(session, TODAY, weeks=3)
-    assert ws.periods == ["23 Nov", "30 Nov", "07 Dec"]
-    assert ws.series == {"Claude": [0, 0, 2], "GPT": [0, 1, 0]}  # archived project and old excluded
-    assert list(ws.series) == ["Claude", "GPT"]  # busiest first
-
-
 def test_status_counts_exclude_archived(session, world):
     assert D.project_status_counts(session) == {"Active": 2, "Paused": 1}
 
@@ -70,24 +63,6 @@ def test_due_soon_and_overdue(session, world):
     assert due.project_names == {a.id: "A"}
 
 
-def test_outputs_and_time_logged(session, world):
-    a, *_ = world
-    o = R.create_output(session, a.id, "report")
-    R.create_output(session, a.id, "other")
-    R.update_output(session, o.id, verification_status="Tested")
-    assert D.outputs_by_verification(session)["Not reviewed"] == 1
-    assert D.outputs_by_verification(session)["Tested"] == 1
-    assert D.time_logged(session) == (45, 2)  # s1 30 + s3 15; s2 and the June session have no duration
-    assert D.time_logged(session, project_id=a.id, since=date(2026, 12, 1)) == (30, 1)
-
-
-def test_time_logged_all_unknown_is_none(session):
-    p = P.create_project(session, name="p")
-    t = R.create_tool(session, "T")
-    R.create_session(session, p.id, TODAY, t.id, "x")
-    assert D.time_logged(session) == (None, 1)
-
-
 def test_portfolio_kpis(session, world):
     a, b, *_ = world
     R.create_action(session, b.id, "late", due_date=date(2026, 12, 1))
@@ -95,7 +70,6 @@ def test_portfolio_kpis(session, world):
     k = D.portfolio_kpis(session, TODAY, stale_days=14)
     assert k.active == 2 and k.stale == 0 and k.overdue_actions == 1
     assert k.on_track_pct == 50.0  # A fine, B has an overdue action
-    assert k.outputs_to_review == 1
 
 
 def test_portfolio_kpis_with_no_projects_are_unknown(session):
@@ -113,11 +87,11 @@ def test_cockpit_kpis(session, world):
     k = D.cockpit_kpis(session, a.id, TODAY, 14)
     assert (k.actions_done, k.actions_total, k.actions_done_pct) == (1, 2, 50.0)
     assert (k.milestones_achieved, k.milestones_total) == (1, 2)
-    assert k.minutes_logged == 30 and k.sessions_without_duration == 2  # s2 and the June session
+    assert (k.open_actions, k.overdue_actions, k.due_soon) == (1, 0, 0)
     assert k.last_activity is not None
     empty = P.create_project(session, name="empty")
     e = D.cockpit_kpis(session, empty.id, TODAY, 14)
-    assert e.actions_done_pct is None and e.minutes_logged is None
+    assert e.actions_done_pct is None and e.open_actions == 0
 
 
 def test_sessions_by_day_and_tool():
@@ -126,3 +100,49 @@ def test_sessions_by_day_and_tool():
     days, series = D.sessions_by_day_and_tool(rows, date(2026, 12, 1), date(2026, 12, 3))
     assert days == ["01 Dec", "02 Dec", "03 Dec"]
     assert series == {"A": [1, 1, 0], "B": [0, 1, 0]}
+
+
+def test_portfolio_kpis_count_due_soon_and_milestones(session, world):
+    from app.services import milestones as M
+    a, b, *_ = world
+    R.create_action(session, a.id, "soon", due_date=date(2026, 12, 12))
+    R.create_action(session, a.id, "far", due_date=date(2027, 1, 1))
+    M.create_milestone(session, a.id, "m1", status="Achieved")
+    M.create_milestone(session, b.id, "m2")
+    k = D.portfolio_kpis(session, TODAY, 14)
+    assert (k.due_soon, k.milestones_achieved, k.milestones_total) == (1, 1, 2)
+
+
+def test_project_progress_is_active_projects_and_unknown_without_actions(session, world):
+    a, *_ = world
+    R.create_action(session, a.id, "d", board_status="Done")
+    R.create_action(session, a.id, "o")
+    assert D.project_progress(session) == [("A", 50.0), ("B", None)]
+
+
+def test_upcoming_milestones_are_open_dated_and_soonest_first(session, world):
+    from app.services import milestones as M
+    a, b, _c, arch, _ = world
+    M.create_milestone(session, a.id, "later", target_date=date(2027, 1, 1))
+    M.create_milestone(session, b.id, "late", target_date=date(2026, 12, 1))
+    M.create_milestone(session, a.id, "done", target_date=date(2026, 12, 2), status="Achieved")
+    M.create_milestone(session, a.id, "undated")
+    M.create_milestone(session, arch.id, "hidden", target_date=date(2026, 12, 3))
+    got = D.upcoming_milestones(session)
+    assert [(m.name, project) for m, project in got] == [("late", "B"), ("later", "A")]
+    assert [m.name for m, _ in D.upcoming_milestones(session, project_id=a.id)] == ["later"]
+    assert len(D.upcoming_milestones(session, limit=1)) == 1
+
+
+def test_recent_notes_mix_decisions_and_lessons_newest_first(session, world):
+    a, b, *_ = world
+    d = R.create_decision(session, a.id, "Use SQLite", decided_on=date(2026, 12, 3))
+    lesson = R.create_lesson(session, b.id, "Test first")
+    lesson.created_at = datetime(2026, 12, 5)
+    old = R.create_lesson(session, a.id, "Old")
+    old.created_at = datetime(2026, 11, 1)
+    notes = D.recent_notes(session, limit=2)
+    assert [(n.day, n.kind, n.project, n.text) for n in notes] == [
+        (date(2026, 12, 5), "Lesson", "B", "Test first"),
+        (date(2026, 12, 3), "Decision", "A", "Use SQLite")]
+    assert d and [n.text for n in D.recent_notes(session, project_id=a.id)] == ["Use SQLite", "Old"]

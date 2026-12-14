@@ -10,11 +10,6 @@ TODAY = date(2026, 12, 20)
 def test_portfolio_rows_filters_and_stale(session):
     a = P.create_project(session, name="a", status="Active", category="ai")
     b = P.create_project(session, name="b", status="Paused", category="hobby")
-    t1, t2 = R.create_tool(session, "Claude"), R.create_tool(session, "Gemini")
-    R.create_session(session, a.id, date(2026, 11, 1), t1.id, "x")
-    R.create_session(session, a.id, date(2026, 11, 2), t1.id, "y")
-    R.create_session(session, a.id, date(2026, 11, 3), t2.id, "z")
-    R.set_project_tool(session, b.id, t2.id, "image gen")
     late = R.create_action(session, a.id, "late", due_date=date(2026, 12, 1))
     late.updated_at = datetime(2026, 11, 4)
     for p in (a, b):
@@ -24,15 +19,11 @@ def test_portfolio_rows_filters_and_stale(session):
     assert [r.project.name for r in rows] == ["a", "b"]
     ra, rb = rows
     assert ra.stale and not rb.stale
-    assert ra.tools == ["Claude", "Gemini"]  # most used first
-    assert rb.tools == ["Gemini"]
     assert (ra.open_actions, ra.overdue_actions) == (1, 1)
     assert ra.last_activity == date(2026, 11, 4)
 
     assert [r.project.name for r in PF.portfolio_rows(session, TODAY, 14, status="Paused")] == ["b"]
     assert [r.project.name for r in PF.portfolio_rows(session, TODAY, 14, category="ai")] == ["a"]
-    assert [r.project.name for r in PF.portfolio_rows(session, TODAY, 14, tool="Gemini")] == [
-        "a", "b"]
     assert PF.portfolio_rows(session, TODAY, 14, data_classification="Public") == []
 
 

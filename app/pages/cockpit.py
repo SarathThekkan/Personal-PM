@@ -22,18 +22,17 @@ def _header(project) -> None:
 
 def _kpis(session, project) -> None:
     k = dash.cockpit_kpis(session, project.id, TODAY, get_settings().stale_days)
-    minutes = k.minutes_logged
-    time_value = None if minutes is None else f"{minutes // 60} h {minutes % 60:02d} min"
-    time_ctx = (f"{k.sessions_without_duration} session(s) without duration"
-                if k.sessions_without_duration else None)
     C.kpi_strip([
         C.Kpi("Actions done", None if k.actions_done_pct is None else f"{k.actions_done_pct:g}%",
               context=f"{k.actions_done} of {k.actions_total}"),
         C.Kpi("Milestones", f"{k.milestones_achieved} / {k.milestones_total}",
               context="achieved"),
-        C.Kpi("Last activity", k.last_activity, context="stale" if k.stale else None),
-        C.Kpi("Time logged", time_value, context=time_ctx),
-        C.Kpi("Outputs to review", k.outputs_to_review),
+        C.Kpi("Open actions", k.open_actions),
+        C.Kpi("Overdue actions", k.overdue_actions, chip="Overdue" if k.overdue_actions else None,
+              context=None if k.overdue_actions else "none"),
+        C.Kpi("Due in 7 days", k.due_soon),
+        C.Kpi("Last activity", f"{k.last_activity:%d %b}" if k.last_activity else None,
+              context="stale" if k.stale else None),
     ])
 
 
@@ -54,42 +53,43 @@ def _milestones(tl) -> None:
 
 
 def _middle(session, project) -> None:
-    left, right = st.columns(2)
+    left, right = st.columns([2, 1])
     with left, C.card("Milestones"):
         _milestones(dash.milestone_timeline(session, project.id))
-    with right, C.card("Outputs by verification"):
-        counts = dash.outputs_by_verification(session, project.id)
-        colours = {"Not reviewed": T.STATUS["warning"][0], "Reviewed": T.STATUS["info"][0],
-                   "Tested": T.STATUS["good"][0], "Accepted": T.STATUS["good"][0]}
-        charts.show(charts.donut(counts, str(sum(counts.values())), colours), "No outputs yet.")
+    with right, C.card("Action flow"):
+        flow = dash.action_flow(session, project.id)
+        charts.show(charts.donut(flow, str(sum(flow.values())), T.BOARD_COLOURS),
+                    "No actions yet.")
 
 
-def _bottom(session, project) -> None:
+def _activity(session, project) -> None:
     a, b, c = st.columns(3)
     with a, C.card("Actions: done against scope"):
         periods, done, scope = dash.burnup(session, TODAY, project_id=project.id)
-        charts.show(charts.burnup(periods, done, scope), "No actions yet.")
-    with b, C.card("Sessions per week by tool"):
-        ws = dash.sessions_per_week(session, TODAY, project_id=project.id)
-        charts.show(charts.stacked_bars(ws.periods, ws.series), "No AI sessions logged yet.")
-    with c, C.card("Recent decisions"):
-        rows = [[C.display(d.business_id), C.display(d.decision)]
-                for d in dash.recent_decisions(session, project.id)]
+        charts.show(charts.burnup(periods, done, scope) if any(scope) else None, "No actions yet.")
+    with b, C.card("Done per day (14 days)"):
+        days, counts = dash.done_per_day(session, TODAY, project_id=project.id)
+        charts.show(charts.stacked_bars([d.strftime("%d %b") for d in days], {"Done": counts}))
+    with c, C.card("Overdue and due soon"):
+        due = dash.due_soon_and_overdue(session, TODAY, project_id=project.id)
+        rows = [[C.display(x.title), C.display(x.due_date), C.status_chip_html("Overdue")]
+                for x in due.overdue]
+        rows += [[C.display(x.title), C.display(x.due_date), C.status_chip_html("Next")]
+                 for x in due.due_soon]
         if rows:
-            C.table(["ID", "Decision"], rows)
+            C.table(["Action", "Due", "Flag"], rows)
         else:
-            C.empty_state("No decisions recorded.")
+            C.empty_state("Nothing overdue or due in the next 7 days.")
 
 
-def _sessions(session, project) -> None:
-    with C.card("Recent sessions"):
-        rows = [[C.display(s.session_date), C.display(s.tool.name), C.display(s.outcome_summary),
-                 C.display(s.duration_minutes), C.status_chip_html("AI") if s.ai_generated else C.DASH]
-                for s in dash.recent_sessions(session, project.id)]
+def _notes(session, project) -> None:
+    with C.card("Notes: recent decisions and lessons"):
+        rows = [[C.display(n.day), C.display(n.kind), C.display(n.text)]
+                for n in dash.recent_notes(session, project.id)]
         if rows:
-            C.table(["Date", "Tool", "Outcome", "Minutes", "Source"], rows)
+            C.table(["Date", "Type", "Note"], rows)
         else:
-            C.empty_state("No AI sessions logged for this project.")
+            C.empty_state("No decisions or lessons yet.")
 
 
 def _show() -> None:
@@ -106,8 +106,8 @@ def _show() -> None:
         _header(project)
         _kpis(session, project)
         _middle(session, project)
-        _bottom(session, project)
-        _sessions(session, project)
+        _activity(session, project)
+        _notes(session, project)
 
 
 _show()

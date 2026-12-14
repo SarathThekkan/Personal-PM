@@ -5,37 +5,41 @@ import streamlit as st
 from app import domain
 from app.services import dashboard as dash
 from app.services import portfolio as portfolio_service
-from app.services import projects as project_service
-from app.services import registers as reg
-from app.services.errors import NotFoundError, ValidationError
 from app.ui import charts
 from app.ui import components as C
 from app.ui import tokens as T
 from app.utils.runtime import db_session, get_settings
-from app.utils.ui import PROJECT_KEY
 
 TODAY = date.today()
+
+
+def _pct(value: float | None) -> str | None:
+    return None if value is None else f"{value:g}%"
 
 
 def _kpis(session) -> None:
     k = dash.portfolio_kpis(session, TODAY, get_settings().stale_days)
     C.kpi_strip([
         C.Kpi("Active projects", k.active),
-        C.Kpi("On track", None if k.on_track_pct is None else f"{k.on_track_pct:g}%",
-              context="no stale flag, nothing overdue"),
+        C.Kpi("On track", _pct(k.on_track_pct), context="no stale flag, nothing overdue"),
         C.Kpi("Stale", k.stale, chip="Stale" if k.stale else None,
               context=None if k.stale else "none"),
         C.Kpi("Overdue actions", k.overdue_actions, chip="Overdue" if k.overdue_actions else None,
               context=None if k.overdue_actions else "none"),
-        C.Kpi("Outputs to review", k.outputs_to_review),
+        C.Kpi("Due in 7 days", k.due_soon),
+        C.Kpi("Milestones", f"{k.milestones_achieved} / {k.milestones_total}", context="achieved"),
     ])
 
 
-def _usage_row(session) -> None:
+def _progress_row(session) -> None:
     left, right = st.columns([2, 1])
-    with left, C.card("Sessions per week by tool"):
-        ws = dash.sessions_per_week(session, TODAY)
-        charts.show(charts.stacked_bars(ws.periods, ws.series), "No AI sessions logged yet.")
+    with left, C.card("Project progress"):
+        rows = [[C.display(name), C.progress_bar_html(pct), C.display(_pct(pct))]
+                for name, pct in dash.project_progress(session)]
+        if rows:
+            C.table(["Active project", "Actions done", ""], rows)
+        else:
+            C.empty_state("No active projects.")
     with right, C.card("Projects by status"):
         counts = dash.project_status_counts(session)
         charts.show(charts.donut(counts, str(sum(counts.values())),
@@ -44,7 +48,7 @@ def _usage_row(session) -> None:
 
 
 def _flow_row(session) -> None:
-    a, b = st.columns(2)
+    a, b, c = st.columns(3)
     with a, C.card("Action flow"):
         flow = dash.action_flow(session)
         charts.show(charts.donut(flow, str(sum(flow.values())), T.BOARD_COLOURS),
@@ -52,11 +56,20 @@ def _flow_row(session) -> None:
     with b, C.card("Done per day (14 days)"):
         days, counts = dash.done_per_day(session, TODAY)
         charts.show(charts.stacked_bars([d.strftime("%d %b") for d in days], {"Done": counts}))
+    with c, C.card("Upcoming milestones"):
+        rows = [[C.display(m.name), C.display(project), C.display(m.target_date),
+                 C.status_chip_html("Overdue" if m.target_date < TODAY else m.status)]
+                for m, project in dash.upcoming_milestones(session)]
+        if rows:
+            C.table(["Milestone", "Project", "Target", "Status"], rows)
+        else:
+            C.empty_state("No dated milestones are open.")
 
 
-def _due_lists(session) -> None:
-    due = dash.due_soon_and_overdue(session, TODAY)
-    with C.card("Overdue and due soon"):
+def _due_and_notes_row(session) -> None:
+    left, right = st.columns(2)
+    with left, C.card("Overdue and due soon"):
+        due = dash.due_soon_and_overdue(session, TODAY)
         rows = [[C.display(a.title), C.display(due.project_names[a.project_id]), C.display(a.due_date),
                  C.status_chip_html("Overdue")] for a in due.overdue]
         rows += [[C.display(a.title), C.display(due.project_names[a.project_id]), C.display(a.due_date),
@@ -65,19 +78,23 @@ def _due_lists(session) -> None:
             C.table(["Action", "Project", "Due", "Flag"], rows)
         else:
             C.empty_state("Nothing overdue or due in the next 7 days.")
+    with right, C.card("Recent notes"):
+        rows = [[C.display(n.day), C.display(n.kind), C.display(n.project), C.display(n.text)]
+                for n in dash.recent_notes(session)]
+        if rows:
+            C.table(["Date", "Type", "Project", "Note"], rows)
+        else:
+            C.empty_state("No decisions or lessons yet.")
 
 
-def _filters(session) -> dict:
-    tools = [t.name for t in reg.list_tools(session)]
-    c1, c2, c3, c4 = st.columns(4)
+def _filters() -> dict:
+    c1, c2, c3 = st.columns(3)
     status = c1.selectbox("Status", ["All", *domain.PROJECT_STATUSES])
     category = c2.text_input("Category")
-    tool = c3.selectbox("AI tool", ["All", *tools])
-    cls = c4.selectbox("Data classification", ["All", *domain.CLASSIFICATIONS])
+    cls = c3.selectbox("Data classification", ["All", *domain.CLASSIFICATIONS])
     return {
         "status": None if status == "All" else status,
         "category": category.strip() or None,
-        "tool": None if tool == "All" else tool,
         "data_classification": None if cls == "All" else cls,
     }
 
@@ -85,7 +102,7 @@ def _filters(session) -> dict:
 def _project_table(session) -> None:
     with C.card("Projects"):
         rows = portfolio_service.portfolio_rows(
-            session, TODAY, get_settings().stale_days, **_filters(session))
+            session, TODAY, get_settings().stale_days, **_filters())
         if not rows:
             C.empty_state("No personal projects match. Create one on the Projects page.")
             return
@@ -104,55 +121,20 @@ def _project_table(session) -> None:
                           if r.milestones_total else None),
                 C.display(f"{r.next_milestone} ({r.next_milestone_date})"
                           if r.next_milestone else None),
-                C.display(", ".join(r.tools[:3])),
                 flags or C.DASH,
             ])
         C.table(["Project", "Status", "Priority", "Next action", "Last activity", "Open",
-                 "Done", "Milestones", "Next milestone", "Tools", "Flags"], body)
-
-
-def _quick_capture(session) -> None:
-    projects = project_service.list_projects(session, track="Personal")
-    tools = {t.name: t.id for t in reg.list_tools(session)}
-    with st.expander("Quick capture: log an AI session"):
-        if not projects:
-            st.caption("Create a personal project first.")
-            return
-        labels = {f"{p.business_id} · {p.name}": p.id for p in projects}
-        with st.form("quick_capture", clear_on_submit=True):
-            c1, c2, c3 = st.columns(3)
-            project = c1.selectbox("Project", list(labels))
-            when = c2.date_input("Date", value=TODAY)
-            tool = c3.selectbox("Tool", list(tools) if tools else [])
-            new_tool = st.text_input("…or a new tool name")
-            summary = st.text_area("Summary")
-            if st.form_submit_button("Log session"):
-                try:
-                    pid = labels[project]
-                    tool_id = (reg.get_or_create_tool(session, new_tool).id if new_tool.strip()
-                               else tools.get(tool))
-                    if tool_id is None:
-                        raise ValidationError("tool is required")
-                    reg.create_session(session, pid, when, tool_id, summary)
-                    reg.set_project_tool(session, pid, tool_id)
-                    session.commit()
-                    st.session_state[PROJECT_KEY] = pid
-                    st.success("Session logged.")
-                    st.rerun()
-                except (ValidationError, NotFoundError) as exc:
-                    session.rollback()
-                    st.error(str(exc))
+                 "Done", "Milestones", "Next milestone", "Flags"], body)
 
 
 def _show() -> None:
     C.page_header("Portfolio", "Personal projects at a glance.")
     with db_session() as session:
         _kpis(session)
-        _usage_row(session)
+        _progress_row(session)
         _flow_row(session)
-        _due_lists(session)
+        _due_and_notes_row(session)
         _project_table(session)
-        _quick_capture(session)
 
 
 _show()

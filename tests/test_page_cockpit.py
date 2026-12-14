@@ -37,35 +37,6 @@ def test_no_project_selected():
 
 
 
-def test_empty_personal_project_shows_unknowns_not_zeros():
-    with db_session() as s:
-        pid = P.create_project(s, name="Fresh", status="Active").id
-    at = run(pid)
-    assert not at.exception, at.exception
-    text = html(at)
-    assert "Fresh" in text and "No outputs yet." in text and "No AI sessions logged for this project." in text
-
-
-def test_populated_cockpit_renders():
-    with db_session() as s:
-        p = P.create_project(s, name="Garden", status="Active", goal="Water plants",
-                             next_action="Buy sensor")
-        t = R.create_tool(s, "Claude")
-        R.create_session(s, p.id, date.today(), t.id, "Did stuff", duration_minutes=90)
-        R.create_action(s, p.id, "a", board_status="Done")
-        R.create_output(s, p.id, "report")
-        R.create_decision(s, p.id, "Use sqlite")
-        M.create_milestone(s, p.id, "Alpha", target_date=date.today() + timedelta(days=5))
-        M.create_milestone(s, p.id, "No date")
-        pid = p.id
-    at = run(pid)
-    assert not at.exception, at.exception
-    text = html(at)
-    assert "1 h 30 min" in text and "Did stuff" in text and "Use sqlite" in text
-    assert any("Buy sensor" in i.value for i in at.info)
-    assert "No date" in text and "0 of 2 achieved (0%)" in text
-
-
 def test_undated_milestones_are_listed_with_completion():
     with db_session() as s:
         pid = P.create_project(s, name="No dates", status="Active").id
@@ -90,16 +61,6 @@ def test_milestone_timeline_service(session):
     assert tl.rows[0]["end"] == date(2026, 12, 2)
 
 
-def test_recent_lists_are_newest_first_and_limited(session):
-    p = P.create_project(session, name="p")
-    t = R.create_tool(session, "T")
-    for i in range(7):
-        R.create_session(session, p.id, date(2026, 12, 1 + i), t.id, f"s{i}")
-        R.create_decision(session, p.id, f"d{i}")
-    assert [s.outcome_summary for s in D.recent_sessions(session, p.id)] == [f"s{i}" for i in (6, 5, 4, 3, 2)]
-    assert [d.decision for d in D.recent_decisions(session, p.id, limit=2)] == ["d6", "d5"]
-
-
 def test_milestone_with_a_start_date_is_a_bar(session):
     p = P.create_project(session, name="p")
     M.create_milestone(session, p.id, "bar", start_date=date(2026, 12, 1),
@@ -107,3 +68,36 @@ def test_milestone_with_a_start_date_is_a_bar(session):
     (row,) = D.milestone_timeline(session, p.id).rows
     assert (row["start"], row["end"]) == (date(2026, 12, 1), date(2026, 12, 21))
     assert row["milestone"] is False
+
+
+def test_empty_personal_project_shows_empty_states():
+    with db_session() as s:
+        pid = P.create_project(s, name="Fresh", status="Active").id
+    at = run(pid)
+    assert not at.exception, at.exception
+    text = html(at)
+    for expected in ("Fresh", "No milestones yet.", "No actions yet.",
+                     "Nothing overdue or due in the next 7 days.", "No decisions or lessons yet."):
+        assert expected in text, expected
+    for gone in ("AI spend", "Sessions per week", "Recent sessions", "Outputs by verification"):
+        assert gone not in text, gone
+
+
+def test_populated_cockpit_renders():
+    with db_session() as s:
+        p = P.create_project(s, name="Garden", status="Active", goal="Water plants",
+                             next_action="Buy sensor")
+        R.create_action(s, p.id, "a", board_status="Done")
+        R.create_action(s, p.id, "Fix pump", due_date=date.today() - timedelta(days=2))
+        R.create_decision(s, p.id, "Use sqlite")
+        R.create_lesson(s, p.id, "Label the hoses")
+        M.create_milestone(s, p.id, "Alpha", target_date=date.today() + timedelta(days=5))
+        M.create_milestone(s, p.id, "No date")
+        pid = p.id
+    at = run(pid)
+    assert not at.exception, at.exception
+    text = html(at)
+    for expected in ("Fix pump", "Use sqlite", "Label the hoses", "No date",
+                     "0 of 2 achieved (0%)", "Done per day", "Action flow"):
+        assert expected in text, expected
+    assert any("Buy sensor" in i.value for i in at.info)

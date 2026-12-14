@@ -3,7 +3,7 @@ unknown: no data gives None or an empty list, never a made-up zero. Archived rec
 archived projects are excluded."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
@@ -11,8 +11,7 @@ from sqlalchemy.orm import Session
 from app import domain
 from app.calculations import actions as action_calc
 from app.calculations import dashboard as calc
-from app.calculations import health as health_calc
-from app.database.models import Action
+from app.database.models import Action, Milestone
 from app.services import health as health_service
 from app.services import milestones as milestone_service
 from app.services import projects as project_service
@@ -29,26 +28,6 @@ def scope_ids(session: Session, project_id: int | None) -> list[int]:
 
 def _actions(session: Session, ids: list[int]) -> list[Action]:
     return [a for pid in ids for a in reg.list_actions(session, pid)]
-
-
-@dataclass
-class WeeklySeries:
-    periods: list[str]
-    series: dict[str, list[int]] = field(default_factory=dict)
-
-
-def sessions_per_week(session: Session, today: date, weeks: int = 8,
-                      project_id: int | None = None) -> WeeklySeries:
-    """AI sessions per week, one series per tool, busiest tool first."""
-    starts = calc.last_weeks(today, weeks)
-    by_tool: dict[str, list[date]] = {}
-    for pid in scope_ids(session, project_id):
-        for s in reg.list_sessions(session, pid):
-            by_tool.setdefault(s.tool.name, []).append(s.session_date)
-    series = {name: calc.count_by_week(days, starts) for name, days in by_tool.items()}
-    series = {n: v for n, v in series.items() if sum(v) > 0}
-    ordered = dict(sorted(series.items(), key=lambda kv: (-sum(kv[1]), kv[0])))
-    return WeeklySeries([d.strftime("%d %b") for d in starts], ordered)
 
 
 def project_status_counts(session: Session) -> dict[str, int]:
@@ -106,49 +85,72 @@ def due_soon_and_overdue(session: Session, today: date, days: int = 7,
     return DueLists(overdue, soon, names)
 
 
-def outputs_by_verification(session: Session, project_id: int | None = None) -> dict[str, int]:
-    counts = dict.fromkeys(domain.VERIFICATION_STATUSES, 0)
-    for pid in scope_ids(session, project_id):
-        for o in reg.list_outputs(session, pid):
-            counts[o.verification_status] += 1
-    return counts
-
-
-def time_logged(session: Session, project_id: int | None = None,
-                since: date | None = None) -> tuple[int | None, int]:
-    """(known minutes, sessions without a duration). Minutes are None when none are known."""
-    durations = []
-    for pid in scope_ids(session, project_id):
-        for s in reg.list_sessions(session, pid):
-            if since is None or s.session_date >= since:
-                durations.append(s.duration_minutes)
-    return health_calc.time_spent(durations)
-
-
 @dataclass
 class PortfolioKpis:
     active: int
     on_track_pct: float | None
     stale: int
     overdue_actions: int
-    outputs_to_review: int
+    due_soon: int
+    milestones_achieved: int
+    milestones_total: int
 
 
 def portfolio_kpis(session: Session, today: date, stale_days: int) -> PortfolioKpis:
     projects = project_service.list_projects(session, track="Personal")
     active = [p for p in projects if p.status == "Active"]
-    stale = overdue = on_track = 0
+    stale = on_track = 0
     for p in active:
         h = health_service.project_health(session, p, today, stale_days)
         stale += h.stale
-        overdue += h.overdue_actions
         on_track += (not h.stale) and h.overdue_actions == 0
-    # overdue actions count across every non-archived Personal project, not only Active ones
-    overdue_all = sum(health_service.project_health(session, p, today, stale_days).overdue_actions
-                      for p in projects)
-    to_review = sum(len(health_service.unreviewed_outputs(session, p.id)) for p in projects)
-    return PortfolioKpis(len(active), calc.percent(on_track, len(active)), stale, overdue_all,
-                         to_review)
+    # overdue and due soon count across every non-archived Personal project, not only Active ones
+    due = due_soon_and_overdue(session, today)
+    milestones = [m for p in projects for m in milestone_service.list_milestones(session, p.id)]
+    return PortfolioKpis(len(active), calc.percent(on_track, len(active)), stale, len(due.overdue),
+                         len(due.due_soon), sum(m.status == "Achieved" for m in milestones),
+                         len(milestones))
+
+
+def project_progress(session: Session) -> list[tuple[str, float | None]]:
+    """Share of actions done per Active project; None when a project has no actions."""
+    rows = []
+    for p in project_service.list_projects(session, track="Personal", status="Active"):
+        actions = reg.list_actions(session, p.id)
+        done = sum(a.board_status == "Done" for a in actions)
+        rows.append((p.name, calc.percent(done, len(actions))))
+    return rows
+
+
+def upcoming_milestones(session: Session, project_id: int | None = None,
+                        limit: int = 5) -> list[tuple[Milestone, str]]:
+    """Open milestones with a target date, soonest (including overdue) first."""
+    found = []
+    for pid in scope_ids(session, project_id):
+        name = project_service.get_project(session, pid).name
+        found += [(m, name) for m in milestone_service.list_milestones(session, pid)
+                  if m.status in ("Planned", "In progress") and m.target_date]
+    return sorted(found, key=lambda row: (row[0].target_date, row[0].id))[:limit]
+
+
+@dataclass(frozen=True)
+class Note:
+    day: date
+    kind: str  # "Decision" or "Lesson"
+    project: str
+    text: str
+
+
+def recent_notes(session: Session, project_id: int | None = None, limit: int = 5) -> list[Note]:
+    """Latest decisions and lessons, newest first."""
+    notes = []
+    for pid in scope_ids(session, project_id):
+        name = project_service.get_project(session, pid).name
+        notes += [Note(d.decided_on or calc.as_date(d.created_at), "Decision", name, d.decision)
+                  for d in reg.list_decisions(session, pid)]
+        notes += [Note(calc.as_date(le.created_at), "Lesson", name, le.lesson)
+                  for le in reg.list_lessons(session, pid)]
+    return sorted(notes, key=lambda n: n.day, reverse=True)[:limit]
 
 
 @dataclass
@@ -156,27 +158,27 @@ class CockpitKpis:
     actions_done_pct: float | None
     actions_done: int
     actions_total: int
+    open_actions: int
+    overdue_actions: int
+    due_soon: int
     milestones_achieved: int
     milestones_total: int
     last_activity: date | None
     stale: bool
-    minutes_logged: int | None
-    sessions_without_duration: int
-    outputs_to_review: int
 
 
 def cockpit_kpis(session: Session, project_id: int, today: date, stale_days: int) -> CockpitKpis:
     project = project_service.get_project(session, project_id)
     actions = reg.list_actions(session, project_id)
-    done = sum(1 for a in actions if a.board_status == "Done")
+    done = sum(a.board_status == "Done" for a in actions)
+    due = due_soon_and_overdue(session, today, project_id=project_id)
     milestones = milestone_service.list_milestones(session, project_id)
     health = health_service.project_health(session, project, today, stale_days)
     return CockpitKpis(
-        calc.percent(done, len(actions)), done, len(actions),
-        sum(1 for m in milestones if m.status == "Achieved"), len(milestones),
-        health.last_activity, health.stale, health.minutes_spent, health.sessions_without_duration,
-        len(health_service.unreviewed_outputs(session, project_id)))
-
+        calc.percent(done, len(actions)), done, len(actions), len(actions) - done,
+        len(due.overdue), len(due.due_soon),
+        sum(m.status == "Achieved" for m in milestones), len(milestones),
+        health.last_activity, health.stale)
 
 
 @dataclass
@@ -207,17 +209,6 @@ def milestone_timeline(session: Session, project_id: int) -> CockpitTimeline:
     rows.sort(key=lambda r: r["start"])
     achieved = sum(1 for m in milestones if m.status == "Achieved")
     return CockpitTimeline(rows, undated, achieved, len(milestones))
-
-
-def recent_sessions(session: Session, project_id: int, limit: int = 5):
-    rows = sorted(reg.list_sessions(session, project_id),
-                  key=lambda s: (s.session_date, s.id), reverse=True)
-    return rows[:limit]
-
-
-def recent_decisions(session: Session, project_id: int, limit: int = 5):
-    rows = sorted(reg.list_decisions(session, project_id), key=lambda d: d.id, reverse=True)
-    return rows[:limit]
 
 
 def sessions_by_day_and_tool(rows: list[dict], start: date, end: date) -> tuple[list[str], dict[str, list[int]]]:
