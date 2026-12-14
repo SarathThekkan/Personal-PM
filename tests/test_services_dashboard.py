@@ -94,14 +94,6 @@ def test_cockpit_kpis(session, world):
     assert e.actions_done_pct is None and e.open_actions == 0
 
 
-def test_sessions_by_day_and_tool():
-    rows = [{"Tool": "B", "Date": date(2026, 12, 2)}, {"Tool": "A", "Date": date(2026, 12, 1)},
-            {"Tool": "A", "Date": date(2026, 12, 2)}, {"Tool": "A", "Date": date(2027, 1, 1)}]
-    days, series = D.sessions_by_day_and_tool(rows, date(2026, 12, 1), date(2026, 12, 3))
-    assert days == ["01 Dec", "02 Dec", "03 Dec"]
-    assert series == {"A": [1, 1, 0], "B": [0, 1, 0]}
-
-
 def test_portfolio_kpis_count_due_soon_and_milestones(session, world):
     from app.services import milestones as M
     a, b, *_ = world

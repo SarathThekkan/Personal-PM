@@ -43,10 +43,6 @@ def test_review_sections(session, world):
     r = W.build_review(session, START, END, 14)
     assert [p["Project"] for p in r.projects] == ["PER-001 · Active one", "PER-002 · Old one"]
     assert [s["Project"] for s in r.stale] == ["PER-002 · Old one"]  # paused excluded
-    assert len(r.sessions) == 2 and {s["Summary"] for s in r.sessions} == {"in", "in no duration"}
-    assert r.sessions_by_project_tool == [{"Project": "PER-001", "Tool": "Claude", "Sessions": 2}]
-    assert r.time_spent == [{"Project": "PER-001", "Minutes (known)": 30,
-                             "Sessions without duration": 1}]
     assert [o["Output"] for o in r.outputs] == ["report"]
     assert [d["Decision"] for d in r.decisions] == ["Use SQLite"]
     assert r.lessons == []
@@ -54,23 +50,16 @@ def test_review_sections(session, world):
     assert "PER-001 ACT-0001: Write docs" in r.focus_suggestions
 
 
-def test_time_spent_all_unknown_is_none(session):
-    p = P.create_project(session, name="p", status="Active")
-    t = R.create_tool(session, "T")
-    R.create_session(session, p.id, date(2026, 12, 19), t.id, "x")
-    r = W.build_review(session, START, END, 14)
-    assert r.time_spent[0]["Minutes (known)"] is None
-
-
 def test_excel_export(session, world):
     r = W.build_review(session, START, END, 14)
     book = pd.read_excel(io.BytesIO(W.review_xlsx(r, "Finish importer")), sheet_name=None)
-    assert {"Summary", "Sessions", "Time spent", "Focus suggestions"} <= set(book)
+    assert {"Summary", "Outputs", "Decisions", "Focus suggestions"} <= set(book)
+    assert not {"Sessions", "By project and tool", "Time spent"} & set(book)
     assert book["Summary"].iloc[0]["Planned focus (your note)"] == "Finish importer"
-    assert len(book["Sessions"]) == 2
+    assert len(book["Outputs"]) == 1
 
 
 def test_empty_database(session):
     r = W.build_review(session, START, END, 14)
-    assert r.projects == [] and r.sessions == []
+    assert r.projects == [] and r.outputs == []
     W.review_xlsx(r)  # still produces a workbook

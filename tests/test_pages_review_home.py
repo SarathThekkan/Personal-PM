@@ -57,3 +57,14 @@ def test_home_shows_progress_activity_milestones_and_notes():
         assert gone not in text, gone
     assert not [e for e in at.expander if "AI session" in e.label]
     assert "AI tool" not in [s.label for s in at.selectbox]
+
+
+def test_weekly_review_has_no_session_or_tool_sections():
+    with db_session() as s:
+        P.create_project(s, name="Hobby", status="Active")
+    at = AppTest.from_file(str(PAGES / "weekly.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    seen = " ".join([h.value for h in at.get("html")] + [h.value for h in at.subheader])
+    assert "Stale projects" in seen and "Decisions recorded" in seen
+    for gone in ("Session", "session", "Time spent", "Time logged", "tool"):
+        assert gone not in seen, gone

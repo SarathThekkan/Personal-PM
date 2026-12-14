@@ -81,12 +81,9 @@ def test_milestones_page_add_and_update():
 
 
 def test_weekly_review_page(project):
-    with db_session() as s:
-        t = R.create_tool(s, "Claude")
-        R.create_session(s, project, date.today(), t.id, "worked today")
     at = run("weekly.py", project)
     assert not at.exception, at.exception
-    assert any("AI sessions" in sh.value for sh in at.subheader)
+    assert any("Active personal projects" in sh.value for sh in at.subheader)
     next(d for d in at.date_input if d.label == "From").set_value(date(2030, 1, 1)).run()
     assert at.error and "start date" in at.error[0].value
 

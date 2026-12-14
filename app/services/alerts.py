@@ -2,7 +2,7 @@
 
 Severity separates actual breaches from forecasts and warnings:
   breach  = the condition is true now (overdue, stale, backup failed)
-  warning = approaching or needs attention (renewal soon, milestone soon, review waiting)
+  warning = approaching or needs attention (milestone soon, review waiting)
 """
 from __future__ import annotations
 
@@ -65,10 +65,6 @@ def compute_alerts(session: Session, today: date, settings: Settings) -> list[Al
                 alerts.append(Alert("Upcoming milestone", WARNING,
                                     f"Milestone “{m.name}” is due {m.target_date}.",
                                     p.business_id))
-    for t in reg.list_tools(session):
-        if t.renewal_date and 0 <= (t.renewal_date - today).days <= th.renewal_days:
-            alerts.append(Alert("Renewal reminder", WARNING,
-                                f"{t.name} renews on {t.renewal_date}."))
     alerts += _backup_alerts(settings)
     return sorted(alerts, key=lambda a: (a.severity != BREACH, a.kind, a.project or ""))
 

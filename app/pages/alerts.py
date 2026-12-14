@@ -28,9 +28,8 @@ def _show() -> None:
         else:
             st.caption("None.")
     th = settings.alerts
-    st.caption(f"Thresholds: output review {th.output_review_days} days, renewal "
-               f"{th.renewal_days} days, milestone {th.milestone_days} days, stale "
-               f"{settings.stale_days} days.")
+    st.caption(f"Thresholds: output review {th.output_review_days} days, milestone "
+               f"{th.milestone_days} days, stale {settings.stale_days} days.")
 
 
 _show()

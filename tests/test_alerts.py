@@ -51,18 +51,14 @@ def test_unreviewed_output_reminder_respects_threshold(session, settings):
     assert A.compute_alerts(session, TODAY, settings) == []
 
 
-def test_renewal_and_milestone_warnings(session, settings):
+def test_milestone_warnings_and_no_tool_renewal_reminder(session, settings):
     p = P.create_project(session, name="p", status="Planned")
     R.create_tool(session, "Soon", renewal_date=date(2026, 12, 25))
-    R.create_tool(session, "Far", renewal_date=date(2027, 6, 1))
-    R.create_tool(session, "Past", renewal_date=date(2026, 12, 1))
     M.create_milestone(session, p.id, "Soon", target_date=date(2026, 12, 22))
     M.create_milestone(session, p.id, "Late", target_date=date(2026, 12, 1))
     M.create_milestone(session, p.id, "Far", target_date=date(2027, 3, 1))
     got = A.compute_alerts(session, TODAY, settings)
-    assert kinds(got) == [("Overdue milestone", "breach"), ("Renewal reminder", "warning"),
-                          ("Upcoming milestone", "warning")]
-    assert "Soon" in next(a for a in got if a.kind == "Renewal reminder").message
+    assert kinds(got) == [("Overdue milestone", "breach"), ("Upcoming milestone", "warning")]
 
 
 def test_backup_failure_alert_and_recovery(session, settings):
@@ -78,16 +74,16 @@ def test_backup_failure_alert_and_recovery(session, settings):
 
 def test_breaches_sorted_before_warnings(session, settings):
     p = P.create_project(session, name="p", status="Planned")
-    R.create_tool(session, "Soon", renewal_date=date(2026, 12, 25))
+    M.create_milestone(session, p.id, "Soon", target_date=date(2026, 12, 22))
     M.create_milestone(session, p.id, "Late", target_date=date(2026, 12, 1))
     got = A.compute_alerts(session, TODAY, settings)
     assert [a.severity for a in got] == ["breach", "warning"]
 
 
 def test_thresholds_read_from_toml(tmp_path):
-    (tmp_path / "config.local.toml").write_text("[alerts]\nrenewal_days = 3\nbogus = 1\nmilestone_days = 'x'\n", encoding="utf-8")
+    (tmp_path / "config.local.toml").write_text("[alerts]\noutput_review_days = 3\nbogus = 1\nmilestone_days = 'x'\n", encoding="utf-8")
     s = ensure_data_folders(tmp_path / "d", repo_root=tmp_path)
-    assert s.alerts.renewal_days == 3 and s.alerts.milestone_days == 7
+    assert s.alerts.output_review_days == 3 and s.alerts.milestone_days == 7
 
 
 

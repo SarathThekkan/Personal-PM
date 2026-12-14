@@ -209,13 +209,3 @@ def milestone_timeline(session: Session, project_id: int) -> CockpitTimeline:
     rows.sort(key=lambda r: r["start"])
     achieved = sum(1 for m in milestones if m.status == "Achieved")
     return CockpitTimeline(rows, undated, achieved, len(milestones))
-
-
-def sessions_by_day_and_tool(rows: list[dict], start: date, end: date) -> tuple[list[str], dict[str, list[int]]]:
-    """Review session rows (keys Date, Tool) bucketed per day between start and end."""
-    days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
-    by_tool: dict[str, list[date]] = {}
-    for r in rows:
-        by_tool.setdefault(r["Tool"], []).append(r["Date"])
-    series = {t: calc.count_by_day(ds, days) for t, ds in sorted(by_tool.items())}
-    return [d.strftime("%d %b") for d in days], series

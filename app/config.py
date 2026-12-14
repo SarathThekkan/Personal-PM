@@ -23,7 +23,6 @@ class AlertThresholds:
     """Configurable alert thresholds (SRS Section 10)."""
 
     output_review_days: int = 7  # Not-reviewed output older than this
-    renewal_days: int = 14  # subscription renewal within this many days
     milestone_days: int = 7  # milestone target within this many days
     client_review_days: int = 14  # client review open longer than this is overdue
 

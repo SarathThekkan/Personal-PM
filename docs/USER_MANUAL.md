@@ -89,7 +89,7 @@ the confirmation box and press **Restore**. Personal PM first saves the current 
 - **Milestones:** enable the module on a project. `/pm-update` files can add or update them.
 - **Weekly review:** active and stale projects, sessions, time, outputs, decisions, lessons
   and spend for a period, with Excel export.
-- **Alerts:** breaches (stale, overdue, over budget, failed backup) and warnings (renewals,
+- **Alerts:** breaches (stale, overdue, over budget, failed backup) and warnings (
   upcoming milestones, review waiting). Thresholds go under `[alerts]` in `config.local.toml`.
 - **Automatic backup:** once a day at start-up when data changed; `[backup] auto` and
   `retention` in `config.local.toml`. A backup is also taken before any migration.

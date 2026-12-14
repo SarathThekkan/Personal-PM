@@ -7,7 +7,6 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 from sqlalchemy.orm import Session
 
-from app.calculations import health as health_calc
 from app.services import health as health_service
 from app.services import projects as project_service
 from app.services import registers as reg
@@ -32,9 +31,6 @@ class WeeklyReview:
     end: date
     projects: list[dict] = field(default_factory=list)
     stale: list[dict] = field(default_factory=list)
-    sessions: list[dict] = field(default_factory=list)
-    sessions_by_project_tool: list[dict] = field(default_factory=list)
-    time_spent: list[dict] = field(default_factory=list)
     outputs: list[dict] = field(default_factory=list)
     decisions: list[dict] = field(default_factory=list)
     lessons: list[dict] = field(default_factory=list)
@@ -44,7 +40,6 @@ class WeeklyReview:
 def build_review(session: Session, start: date, end: date, stale_days: int) -> WeeklyReview:
     r = WeeklyReview(start, end)
     personal = project_service.list_projects(session, track="Personal")
-    counts: dict[tuple[str, str], int] = {}
     for p in personal:
         h = health_service.project_health(session, p, end, stale_days)
         if p.status == "Active":
@@ -54,17 +49,6 @@ def build_review(session: Session, start: date, end: date, stale_days: int) -> W
         if h.stale:
             r.stale.append({"Project": f"{p.business_id} · {p.name}",
                             "Last activity": h.last_activity})
-        sessions = [s for s in reg.list_sessions(session, p.id)
-                    if _in_period(s.session_date, start, end)]
-        for s in sessions:
-            r.sessions.append({"Project": p.business_id, "Date": s.session_date,
-                               "Tool": s.tool.name, "Summary": s.outcome_summary,
-                               "Minutes": s.duration_minutes})
-            counts[(p.business_id, s.tool.name)] = counts.get((p.business_id, s.tool.name), 0) + 1
-        if sessions:
-            total, missing = health_calc.time_spent([s.duration_minutes for s in sessions])
-            r.time_spent.append({"Project": p.business_id, "Minutes (known)": total,
-                                 "Sessions without duration": missing})
         for o in reg.list_outputs(session, p.id):
             if _in_period(o.created_at, start, end):
                 r.outputs.append({"Project": p.business_id, "Output": o.title,
@@ -83,8 +67,6 @@ def build_review(session: Session, start: date, end: date, stale_days: int) -> W
             for a in reg.list_actions(session, p.id):
                 if a.board_status in ("Next", "In progress"):
                     r.focus_suggestions.append(f"{p.business_id} {a.business_id}: {a.title}")
-    r.sessions_by_project_tool = [
-        {"Project": proj, "Tool": tool, "Sessions": n} for (proj, tool), n in sorted(counts.items())]
     return r
 
 
@@ -96,9 +78,6 @@ def review_frames(r: WeeklyReview, focus_note: str = "") -> dict[str, pd.DataFra
         "Summary": head,
         "Active projects": pd.DataFrame(r.projects),
         "Stale": pd.DataFrame(r.stale),
-        "Sessions": pd.DataFrame(r.sessions),
-        "By project and tool": pd.DataFrame(r.sessions_by_project_tool),
-        "Time spent": pd.DataFrame(r.time_spent),
         "Outputs": pd.DataFrame(r.outputs),
         "Decisions": pd.DataFrame(r.decisions),
         "Lessons": pd.DataFrame(r.lessons),
