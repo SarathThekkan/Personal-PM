@@ -13,3 +13,4 @@
 | 2026-12-14 | Q-004 | Added a decision and lesson form to the cockpit's Notes card; same-day notes show newest first. 236 tests pass; checked in a browser with demo data. | P07 leftovers, P09, P10. |
 | 2026-12-14 | P07, P09 | New logo initial and package description; new SPEC.md; user manual, owner guide and README rewritten to match the app. | P10. |
 | 2026-12-14 | P10a | Removed leftover AI-session, link and output items from Projects, Weekly review, Alerts, Export, Action board and Milestones. Tables and data are kept. | P10. |
+| 2026-12-14 | P10 | All pages opened in a browser with demo data; tagged v0.1.0. | Q-005 visual sign-off. P08 optional. |

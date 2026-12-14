@@ -17,6 +17,6 @@ Overview and Work. `sample_data/` and the AI-update tests were removed in P02.
 - [x] **P07 Rename** (mostly done 2026-12-14: names, env var `PERSONAL_PM_DATA_DIR`, data folder `../PersonalPM_DATA`, skills `/pm-next` and `/pm-sync`, CSS prefix `pm-`). Titles and theme checked 2026-12-14. App title, page titles, `run_personal_pm.bat` to `run_personal_pm.bat`, README, package name, the data folder (default sibling `PersonalPM_DATA`, env `PERSONAL_PM_DATA_DIR`), `.gitignore`, `scripts/check_public_safety.py` patterns, and the sync-guard text. Rename skills `/pm-next` and `/pm-sync` to `/pm-next` and `/pm-sync`.
 - [ ] **P08 Migrations.** Optional: squash migrations into one fresh baseline once the schema is final and no data needs to survive. Skip if the owner copied real data.
 - [x] **P09 Docs.** A one-page `docs/SPEC.md` (purpose, pages, data, sticky note), a short user manual, and update `docs/OWNER_GUIDE.md`.
-- [ ] **P10 Verify and release.** All tests and ruff clean, click through every page, `python scripts/check_public_safety.py`, tag `v0.1.0`, add a non-blocking owner question for visual sign-off.
+- [x] **P10 Verify and release.** All tests and ruff clean, click through every page, `python scripts/check_public_safety.py`, tag `v0.1.0`, add a non-blocking owner question for visual sign-off.
 
 Done when: the sidebar shows only Overview and Work (plus Settings), every cockpit has a working sticky note, and the suite is green.
