@@ -138,3 +138,13 @@ def test_recent_notes_mix_decisions_and_lessons_newest_first(session, world):
         (date(2026, 12, 5), "Lesson", "B", "Test first"),
         (date(2026, 12, 3), "Decision", "A", "Use SQLite")]
     assert d and [n.text for n in D.recent_notes(session, project_id=a.id)] == ["Use SQLite", "Old"]
+
+
+def test_recent_notes_put_the_latest_entry_of_a_day_first(session, world):
+    a, *_ = world
+    for i in range(3):
+        d = R.create_decision(session, a.id, f"d{i}", decided_on=TODAY)
+        d.created_at = datetime(2026, 12, 9, 8 + i)
+    lesson = R.create_lesson(session, a.id, "newest", recorded_on=TODAY)
+    lesson.created_at = datetime(2026, 12, 9, 15)
+    assert [n.text for n in D.recent_notes(session, project_id=a.id, limit=2)] == ["newest", "d2"]

@@ -10,3 +10,4 @@
 | 2026-12-14 | Q-002 | Removed AI sessions and time from the weekly review and its export, and the tool renewal alert (data and tables kept). | |
 | 2026-12-14 | P06 | Settings → Export and backup: Excel/CSV export (sticky notes opt-in), backup, confirmed restore. Fixed: restore failed on Windows and simultaneous first page loads broke the upgrade (engine race and pooled connections). 232 tests pass; restore checked in a browser with demo data. | Q-003, Q-004. P07 leftovers next. |
 | 2026-12-14 | Q-003 | The app now listens on this computer only (checked: 127.0.0.1). | |
+| 2026-12-14 | Q-004 | Added a decision and lesson form to the cockpit's Notes card; same-day notes show newest first. 236 tests pass; checked in a browser with demo data. | P07 leftovers, P09, P10. |

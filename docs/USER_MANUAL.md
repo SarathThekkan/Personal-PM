@@ -149,7 +149,7 @@ onward). The Gantt does not draw dependency arrows.
 
 - **Navigation** is grouped into Overview, Work, AI, Records, Engineering and System. Engineering pages appear only for Engineering projects, and only for the modules enabled on that project.
 - **Portfolio** opens with six figures (active projects, on track, stale, overdue actions, outputs to review, AI spend against budget), charts for sessions per week by tool, projects by status, action flow, done per day and spend by month, then the overdue and due-soon list and the project table. Quick capture sits at the bottom.
-- **Project cockpit** (Work > Project cockpit) shows one Personal project: goal, next action, six figures, milestone timeline, outputs by verification, burn-up, sessions by tool, recent decisions and sessions.
+- **Project cockpit** (Work > Project cockpit) shows one Personal project: goal, next action, six figures, milestone timeline, action flow, burn-up, actions done per day, overdue and due-soon actions, and recent decisions and lessons (add one with the form on that card). The **Note** button keeps a sticky note that saves as you leave the box.
 - **Action board** keeps the same five columns, with counts, coloured headers, priority and due chips, a red border on overdue cards, and "Show N more" when a column is long. Use the selector on a card to move it.
 - A dash means the value is unknown; it never means zero.
 - The font (Inter) and all charts ship with the app, so everything works offline.

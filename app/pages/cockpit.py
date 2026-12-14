@@ -5,7 +5,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.services import dashboard as dash
 from app.services import notes
-from app.services.errors import NotFoundError
+from app.services import registers as reg
+from app.services.errors import NotFoundError, ValidationError
 from app.ui import charts
 from app.ui import components as C
 from app.ui import tokens as T
@@ -14,6 +15,7 @@ from app.utils.ui import selected_project
 
 TODAY = date.today()
 NOTE_STATE = "pm_note_state"  # (project id, saved?) of the latest autosave
+ENTRY_ERROR = "pm_entry_error"
 
 
 def _header(project) -> None:
@@ -86,8 +88,34 @@ def _activity(session, project) -> None:
             C.empty_state("Nothing overdue or due in the next 7 days.")
 
 
+def _add_entry(project_id: int, kind_key: str, text_key: str) -> None:
+    """Save a decision or lesson; the text box is cleared only when it was stored."""
+    create = reg.create_decision if st.session_state[kind_key] == "Decision" else reg.create_lesson
+    day = "decided_on" if st.session_state[kind_key] == "Decision" else "recorded_on"
+    try:
+        with db_session() as session:
+            create(session, project_id, st.session_state[text_key], **{day: date.today()})
+        st.session_state[text_key] = ""
+    except ValidationError:
+        st.session_state[ENTRY_ERROR] = "Write the decision or lesson first."
+    except (NotFoundError, SQLAlchemyError):
+        st.session_state[ENTRY_ERROR] = "It could not be saved. Your text is still here."
+
+
+def _entry_form(project) -> None:
+    kind_key, text_key = f"pm_entry_kind_{project.id}", f"pm_entry_{project.id}"
+    with st.form(f"pm_entry_form_{project.id}", border=False):
+        st.radio("Type", ["Decision", "Lesson"], key=kind_key, horizontal=True)
+        st.text_input("New decision or lesson", key=text_key)
+        st.form_submit_button("Add", on_click=_add_entry,
+                              args=(project.id, kind_key, text_key))
+    if error := st.session_state.pop(ENTRY_ERROR, None):
+        st.error(error)
+
+
 def _notes(session, project) -> None:
     with C.card("Notes: recent decisions and lessons"):
+        _entry_form(project)
         rows = [[C.display(n.day), C.display(n.kind), C.display(n.text)]
                 for n in dash.recent_notes(session, project.id)]
         if rows:

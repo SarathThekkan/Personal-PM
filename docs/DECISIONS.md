@@ -8,3 +8,4 @@
 | 2026-12-14 | Sticky notes are never exported; no setting to enable export yet | P06 adds the export UI; an opt-in can go there if wanted | Add a config flag now |
 | 2026-12-14 | The Settings page includes Restore, behind a confirmation tick | The user manual and the upgrade error message already promise it | Export and backup only |
 | 2026-12-14 | SQLite connections are not pooled | An open pooled connection blocks a restore on Windows | Dispose pools before restoring |
+| 2026-12-14 | Decisions and lessons are added from one small form on the cockpit, dated today | Restores the only way to feed the Notes card and weekly review without bringing back the Records pages | Separate Records pages; removing the cards |

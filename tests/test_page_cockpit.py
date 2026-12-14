@@ -131,3 +131,36 @@ def test_sticky_note_autosaves_and_reloads_per_project():
 
 def test_no_sticky_note_without_a_project():
     assert not run().text_area
+
+
+def add_note(at, kind, text):
+    next(r for r in at.radio if r.label == "Type").set_value(kind)
+    next(t for t in at.text_input if t.label == "New decision or lesson").set_value(text)
+    next(b for b in at.button if b.label == "Add").click()
+    return at.run()
+
+
+def test_add_a_decision_and_a_lesson_from_the_cockpit():
+    with db_session() as s:
+        pid = P.create_project(s, name="Garden", status="Active").id
+    at = add_note(run(pid), "Decision", "Use drip hoses")
+    assert not at.exception, at.exception
+    at = add_note(at, "Lesson", "Test the valve first")
+    assert not at.exception, at.exception
+    with db_session() as s:
+        (decision,), (lesson,) = R.list_decisions(s, pid), R.list_lessons(s, pid)
+        assert (decision.decision, decision.decided_on) == ("Use drip hoses", date.today())
+        assert (lesson.lesson, lesson.recorded_on) == ("Test the valve first", date.today())
+    text = html(at)
+    assert "Use drip hoses" in text and "Test the valve first" in text
+    assert next(t for t in at.text_input if t.label == "New decision or lesson").value == ""
+
+
+def test_an_empty_note_is_refused():
+    with db_session() as s:
+        pid = P.create_project(s, name="Garden", status="Active").id
+    at = add_note(run(pid), "Lesson", "   ")
+    assert not at.exception, at.exception
+    assert at.error
+    with db_session() as s:
+        assert R.list_lessons(s, pid) == []

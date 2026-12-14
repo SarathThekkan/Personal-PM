@@ -143,14 +143,15 @@ class Note:
 
 def recent_notes(session: Session, project_id: int | None = None, limit: int = 5) -> list[Note]:
     """Latest decisions and lessons, newest first."""
-    notes = []
+    notes = []  # (day, entered at, note): several entries of one day show the latest first
     for pid in scope_ids(session, project_id):
         name = project_service.get_project(session, pid).name
-        notes += [Note(d.decided_on or calc.as_date(d.created_at), "Decision", name, d.decision)
-                  for d in reg.list_decisions(session, pid)]
-        notes += [Note(calc.as_date(le.created_at), "Lesson", name, le.lesson)
-                  for le in reg.list_lessons(session, pid)]
-    return sorted(notes, key=lambda n: n.day, reverse=True)[:limit]
+        notes += [(d.decided_on or calc.as_date(d.created_at), d.created_at,
+                   "Decision", name, d.decision) for d in reg.list_decisions(session, pid)]
+        notes += [(le.recorded_on or calc.as_date(le.created_at), le.created_at,
+                   "Lesson", name, le.lesson) for le in reg.list_lessons(session, pid)]
+    notes.sort(key=lambda n: n[:2], reverse=True)
+    return [Note(day, kind, name, text) for day, _, kind, name, text in notes[:limit]]
 
 
 @dataclass
