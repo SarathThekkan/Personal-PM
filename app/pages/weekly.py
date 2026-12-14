@@ -11,7 +11,7 @@ from app.utils.runtime import db_session, get_settings
 from app.utils.ui import page_header
 
 page_header("Weekly review", "Active projects, stale projects, sessions, time, outputs, "
-            "decisions, lessons and AI spend for a period.")
+            "decisions and lessons for a period.")
 
 
 def _table(title: str, rows: list[dict], note: str | None = None) -> None:
@@ -59,8 +59,6 @@ def _show() -> None:
     _table("Outputs produced", review.outputs)
     _table("Decisions recorded", review.decisions)
     _table("Lessons recorded", review.lessons)
-    _table(f"AI spend, {review.spend_month}", review.spend,
-           "Empty totals are unknown, not zero.")
     st.subheader("Planned focus for next week")
     if review.focus_suggestions:
         st.write("\n".join(f"- {s}" for s in review.focus_suggestions))

@@ -35,7 +35,6 @@ def test_ensure_creates_folders(tmp_path: Path):
     for sub in SUBFOLDERS:
         assert (tmp_path / "data" / sub).is_dir()
     assert settings.database_path == tmp_path / "data" / "database" / "personal_pm.sqlite"
-    assert settings.inbox_dir == tmp_path / "data" / "inbox"
     assert settings.stale_days == 14
 
 
@@ -44,15 +43,11 @@ def test_ensure_is_idempotent(tmp_path: Path):
     ensure_data_folders(tmp_path / "d")
 
 
-def test_auto_apply_defaults_and_toml_override(tmp_path: Path):
+def test_toml_override(tmp_path: Path):
     repo = tmp_path / "repo"
     repo.mkdir()
-    defaults = ensure_data_folders(tmp_path / "d1", repo_root=repo)
-    assert defaults.auto_apply.sessions and defaults.auto_apply.actions
     (repo / "config.local.toml").write_text(
-        "stale_days = 30\n[auto_apply]\nlessons = false\nbogus = true\nsessions = \"no\"\n",
+        "stale_days = 30\n",
         encoding="utf-8")
     custom = ensure_data_folders(tmp_path / "d2", repo_root=repo)
     assert custom.stale_days == 30
-    assert custom.auto_apply.lessons is False
-    assert custom.auto_apply.sessions is True  # non-bool value ignored

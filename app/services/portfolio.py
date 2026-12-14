@@ -1,4 +1,4 @@
-"""Personal portfolio board data (SRS 7.6, PAI-021). AI spend arrives in v0.2."""
+"""Personal portfolio board data (SRS 7.6, PAI-021)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -12,7 +12,6 @@ from app.services import health as health_service
 from app.services import milestones as milestone_service
 from app.services import projects as project_service
 from app.services import registers as reg
-from app.services import spend as spend_service
 
 
 @dataclass
@@ -23,7 +22,6 @@ class PortfolioRow:
     open_actions: int
     overdue_actions: int
     tools: list[str] = field(default_factory=list)
-    month_spend: float | None = None  # month-to-date AI spend; None = unknown
     actions_done_pct: float | None = None  # None = no actions
     milestones_achieved: int = 0
     milestones_total: int = 0
@@ -47,8 +45,6 @@ def portfolio_rows(
         ranked = sorted(used, key=lambda n: (-h.sessions_per_tool.get(n, 0), n))
         if tool and tool not in used:
             continue
-        month_spend = spend_service.project_month_spend(
-            session, p.id, spend_service.month_key(today)).total
         actions = reg.list_actions(session, p.id)
         done = sum(a.board_status == "Done" for a in actions)
         milestones = milestone_service.list_milestones(session, p.id)
@@ -56,7 +52,7 @@ def portfolio_rows(
                         if m.status in ("Planned", "In progress") and m.target_date),
                        key=lambda m: m.target_date, default=None)
         rows.append(PortfolioRow(
-            p, h.last_activity, h.stale, h.open_actions, h.overdue_actions, ranked, month_spend,
+            p, h.last_activity, h.stale, h.open_actions, h.overdue_actions, ranked,
             calc.percent(done, len(actions)),
             sum(m.status == "Achieved" for m in milestones), len(milestones),
             upcoming.name if upcoming else None, upcoming.target_date if upcoming else None))

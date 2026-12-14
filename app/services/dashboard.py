@@ -17,7 +17,6 @@ from app.services import health as health_service
 from app.services import milestones as milestone_service
 from app.services import projects as project_service
 from app.services import registers as reg
-from app.services import spend as spend_service
 
 
 def scope_ids(session: Session, project_id: int | None) -> list[int]:
@@ -87,25 +86,6 @@ def burnup(session: Session, today: date, weeks: int = 8,
 
 
 @dataclass
-class SpendMonths:
-    months: list[str]
-    values: list[float | None]
-    budget: float | None
-
-
-def spend_by_month(session: Session, today: date, months: int = 6,
-                   project_id: int | None = None) -> SpendMonths:
-    keys = calc.last_months(today, months)
-    if project_id is not None:
-        values = [spend_service.project_month_spend(session, project_id, k).total for k in keys]
-        b = spend_service.get_budget(session, project_id)
-    else:
-        values = [spend_service.portfolio_spend(session, k).total for k in keys]
-        b = spend_service.get_budget(session, None)
-    return SpendMonths(keys, values, b.monthly_amount if b else None)
-
-
-@dataclass
 class DueLists:
     overdue: list[Action]
     due_soon: list[Action]
@@ -152,8 +132,6 @@ class PortfolioKpis:
     stale: int
     overdue_actions: int
     outputs_to_review: int
-    month_spend: float | None
-    month_budget: float | None
 
 
 def portfolio_kpis(session: Session, today: date, stale_days: int) -> PortfolioKpis:
@@ -169,9 +147,8 @@ def portfolio_kpis(session: Session, today: date, stale_days: int) -> PortfolioK
     overdue_all = sum(health_service.project_health(session, p, today, stale_days).overdue_actions
                       for p in projects)
     to_review = sum(len(health_service.unreviewed_outputs(session, p.id)) for p in projects)
-    month = spend_service.portfolio_spend(session, spend_service.month_key(today))
     return PortfolioKpis(len(active), calc.percent(on_track, len(active)), stale, overdue_all,
-                         to_review, month.total, month.overall_budget)
+                         to_review)
 
 
 @dataclass
@@ -186,8 +163,6 @@ class CockpitKpis:
     minutes_logged: int | None
     sessions_without_duration: int
     outputs_to_review: int
-    month_spend: float | None
-    month_budget: float | None
 
 
 def cockpit_kpis(session: Session, project_id: int, today: date, stale_days: int) -> CockpitKpis:
@@ -196,15 +171,11 @@ def cockpit_kpis(session: Session, project_id: int, today: date, stale_days: int
     done = sum(1 for a in actions if a.board_status == "Done")
     milestones = milestone_service.list_milestones(session, project_id)
     health = health_service.project_health(session, project, today, stale_days)
-    key = spend_service.month_key(today)
-    b = spend_service.get_budget(session, project_id)
     return CockpitKpis(
         calc.percent(done, len(actions)), done, len(actions),
         sum(1 for m in milestones if m.status == "Achieved"), len(milestones),
         health.last_activity, health.stale, health.minutes_spent, health.sessions_without_duration,
-        len(health_service.unreviewed_outputs(session, project_id)),
-        spend_service.project_month_spend(session, project_id, key).total,
-        b.monthly_amount if b else None)
+        len(health_service.unreviewed_outputs(session, project_id)))
 
 
 
@@ -247,22 +218,6 @@ def recent_sessions(session: Session, project_id: int, limit: int = 5):
 def recent_decisions(session: Session, project_id: int, limit: int = 5):
     rows = sorted(reg.list_decisions(session, project_id), key=lambda d: d.id, reverse=True)
     return rows[:limit]
-
-
-def spend_by_tool(session: Session, month: str) -> dict[str, float]:
-    """Usage costs plus subscription cost per tool for a month; unknown costs are left out."""
-    totals: dict[str, float] = {}
-    for u in spend_service.list_usage_costs(session, month=month):
-        name = "No tool"
-        if u.tool_id is not None:
-            tool = next((t for t in reg.list_tools(session, include_archived=True)
-                         if t.id == u.tool_id), None)
-            name = tool.name if tool else name
-        totals[name] = totals.get(name, 0.0) + u.amount
-    for t in reg.list_tools(session):
-        if t.monthly_cost is not None:
-            totals[t.name] = totals.get(t.name, 0.0) + t.monthly_cost
-    return {k: round(v, 2) for k, v in sorted(totals.items(), key=lambda kv: -kv[1]) if v > 0}
 
 
 def sessions_by_day_and_tool(rows: list[dict], start: date, end: date) -> tuple[list[str], dict[str, list[int]]]:

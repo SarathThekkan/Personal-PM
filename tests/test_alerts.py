@@ -8,7 +8,6 @@ from app.services import alerts as A
 from app.services import milestones as M
 from app.services import projects as P
 from app.services import registers as R
-from app.services import spend as S
 
 TODAY = date(2026, 12, 20)
 
@@ -64,40 +63,6 @@ def test_renewal_and_milestone_warnings(session, settings):
     assert kinds(got) == [("Overdue milestone", "breach"), ("Renewal reminder", "warning"),
                           ("Upcoming milestone", "warning")]
     assert "Soon" in next(a for a in got if a.kind == "Renewal reminder").message
-
-
-def test_spend_over_budget_is_breach(session, settings):
-    p = P.create_project(session, name="p", status="Planned")
-    S.add_usage_cost(session, p.id, "2026-12", 30)
-    S.set_budget(session, p.id, 20)
-    S.set_budget(session, None, 25)
-    got = A.compute_alerts(session, TODAY, settings)
-    assert kinds(got) == [("AI spend warning", "breach")] * 2
-    S.set_budget(session, p.id, 50)
-    S.set_budget(session, None, 50)
-    assert A.compute_alerts(session, TODAY, settings) == []
-
-
-def test_inbox_alerts(session, settings):
-    p = P.create_project(session, name="p", status="Planned")
-    import json
-    from pathlib import Path
-
-    from app.integrations import inbox
-    from app.services import update_import as U
-    root = Path(__file__).resolve().parents[1]
-    doc = json.loads((root / "sample_data" / "2026-12-09T1430_PER-001_claude-code.json").read_text("utf-8"))
-    (settings.inbox_dir / "upd-a.json").write_text(json.dumps(doc | {"update_id": "upd-a"}), encoding="utf-8")
-    other = json.loads(json.dumps(doc))
-    other["update_id"] = "upd-b"
-    other["project"]["project_id"] = "PER-404"
-    (settings.inbox_dir / "upd-b.json").write_text(json.dumps(other), encoding="utf-8")
-    (settings.inbox_dir / "upd-c.json").write_text("{bad", encoding="utf-8")
-    inbox.scan_inbox(session, settings)
-    msgs = [a.message for a in A.compute_alerts(session, TODAY, settings) if a.kind == "Inbox review"]
-    assert any("wait for your confirmation" in m for m in msgs)
-    assert any("held" in m for m in msgs) and any("rejected" in m for m in msgs)
-    assert U.list_review_items(session) and p.id
 
 
 def test_backup_failure_alert_and_recovery(session, settings):

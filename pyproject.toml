@@ -16,7 +16,6 @@ dependencies = [
     "pandas>=2.2",
     "openpyxl>=3.1",
     "plotly>=6.0",
-    "jsonschema>=4.22",
 ]
 
 [project.optional-dependencies]

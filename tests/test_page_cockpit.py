@@ -44,7 +44,6 @@ def test_empty_personal_project_shows_unknowns_not_zeros():
     assert not at.exception, at.exception
     text = html(at)
     assert "Fresh" in text and "No outputs yet." in text and "No AI sessions logged for this project." in text
-    assert "no budget set" in text
 
 
 def test_populated_cockpit_renders():

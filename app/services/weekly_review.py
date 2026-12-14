@@ -11,7 +11,6 @@ from app.calculations import health as health_calc
 from app.services import health as health_service
 from app.services import projects as project_service
 from app.services import registers as reg
-from app.services import spend as spend_service
 from app.services.export import to_xlsx_bytes
 
 
@@ -39,8 +38,6 @@ class WeeklyReview:
     outputs: list[dict] = field(default_factory=list)
     decisions: list[dict] = field(default_factory=list)
     lessons: list[dict] = field(default_factory=list)
-    spend_month: str = ""
-    spend: list[dict] = field(default_factory=list)
     focus_suggestions: list[str] = field(default_factory=list)
 
 
@@ -88,20 +85,12 @@ def build_review(session: Session, start: date, end: date, stale_days: int) -> W
                     r.focus_suggestions.append(f"{p.business_id} {a.business_id}: {a.title}")
     r.sessions_by_project_tool = [
         {"Project": proj, "Tool": tool, "Sessions": n} for (proj, tool), n in sorted(counts.items())]
-    r.spend_month = spend_service.month_key(end)
-    pf = spend_service.portfolio_spend(session, r.spend_month)
-    r.spend = [{"Project": row.project.business_id, "Usage": row.spend.usage,
-                "Subscription share": row.spend.subscription, "Total": row.spend.total}
-               for row in pf.rows]
-    r.spend.append({"Project": "Unallocated subscriptions", "Usage": None,
-                    "Subscription share": pf.unallocated, "Total": pf.unallocated})
     return r
 
 
 def review_frames(r: WeeklyReview, focus_note: str = "") -> dict[str, pd.DataFrame]:
     """Sheets for the Excel export. Empty cells mean unknown, never zero."""
     head = pd.DataFrame([{"Period start": r.start, "Period end": r.end,
-                          "Spend month": r.spend_month,
                           "Planned focus (your note)": focus_note or None}])
     return {
         "Summary": head,
@@ -113,7 +102,6 @@ def review_frames(r: WeeklyReview, focus_note: str = "") -> dict[str, pd.DataFra
         "Outputs": pd.DataFrame(r.outputs),
         "Decisions": pd.DataFrame(r.decisions),
         "Lessons": pd.DataFrame(r.lessons),
-        "AI spend": pd.DataFrame(r.spend),
         "Focus suggestions": pd.DataFrame({"Suggestion": r.focus_suggestions}),
     }
 

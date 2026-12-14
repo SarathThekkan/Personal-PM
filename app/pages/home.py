@@ -11,21 +11,14 @@ from app.services.errors import NotFoundError, ValidationError
 from app.ui import charts
 from app.ui import components as C
 from app.ui import tokens as T
-from app.utils.notices import pending_notice
 from app.utils.runtime import db_session, get_settings
 from app.utils.ui import PROJECT_KEY
 
 TODAY = date.today()
 
 
-def _money(value: float | None) -> str | None:
-    return None if value is None else f"{value:,.2f}"
-
-
 def _kpis(session) -> None:
     k = dash.portfolio_kpis(session, TODAY, get_settings().stale_days)
-    spend_ctx = (f"of {_money(k.month_budget)} budget" if k.month_budget is not None
-                 else "no budget set")
     C.kpi_strip([
         C.Kpi("Active projects", k.active),
         C.Kpi("On track", None if k.on_track_pct is None else f"{k.on_track_pct:g}%",
@@ -35,7 +28,6 @@ def _kpis(session) -> None:
         C.Kpi("Overdue actions", k.overdue_actions, chip="Overdue" if k.overdue_actions else None,
               context=None if k.overdue_actions else "none"),
         C.Kpi("Outputs to review", k.outputs_to_review),
-        C.Kpi("AI spend this month", _money(k.month_spend), context=spend_ctx),
     ])
 
 
@@ -52,7 +44,7 @@ def _usage_row(session) -> None:
 
 
 def _flow_row(session) -> None:
-    a, b, c = st.columns(3)
+    a, b = st.columns(2)
     with a, C.card("Action flow"):
         flow = dash.action_flow(session)
         charts.show(charts.donut(flow, str(sum(flow.values())), T.BOARD_COLOURS),
@@ -60,9 +52,6 @@ def _flow_row(session) -> None:
     with b, C.card("Done per day (14 days)"):
         days, counts = dash.done_per_day(session, TODAY)
         charts.show(charts.stacked_bars([d.strftime("%d %b") for d in days], {"Done": counts}))
-    with c, C.card("AI spend by month"):
-        sm = dash.spend_by_month(session, TODAY)
-        charts.show(charts.budget_bars(sm.months, sm.values, sm.budget), "No spend recorded.")
 
 
 def _due_lists(session) -> None:
@@ -115,11 +104,11 @@ def _project_table(session) -> None:
                           if r.milestones_total else None),
                 C.display(f"{r.next_milestone} ({r.next_milestone_date})"
                           if r.next_milestone else None),
-                C.display(", ".join(r.tools[:3])), C.display(_money(r.month_spend)),
+                C.display(", ".join(r.tools[:3])),
                 flags or C.DASH,
             ])
         C.table(["Project", "Status", "Priority", "Next action", "Last activity", "Open",
-                 "Done", "Milestones", "Next milestone", "Tools", "Spend (month)", "Flags"], body)
+                 "Done", "Milestones", "Next milestone", "Tools", "Flags"], body)
 
 
 def _quick_capture(session) -> None:
@@ -158,7 +147,6 @@ def _quick_capture(session) -> None:
 def _show() -> None:
     C.page_header("Portfolio", "Personal projects at a glance.")
     with db_session() as session:
-        pending_notice(session)
         _kpis(session)
         _usage_row(session)
         _flow_row(session)

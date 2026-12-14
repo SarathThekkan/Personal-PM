@@ -1,10 +1,8 @@
-"""Phase 1 acceptance tests (SRS 13.1): AT-009, 011, 012, 014, 017-019, 021-025.
+"""Phase 1 acceptance tests (SRS 13.1): AT-009, 011, 012, 014, 017-019, 021, 022.
 
-Each test is end-to-end through services and the inbox, using synthetic data only.
+Each test is end-to-end through services, using synthetic data only.
 """
-import copy
 import io
-import json
 import socket
 import sqlite3
 import zipfile
@@ -15,16 +13,11 @@ import pandas as pd
 import pytest
 
 from app.config import ensure_data_folders
-from app.integrations import backup, inbox
+from app.integrations import backup
 from app.services import export as export_service
 from app.services import health, projects, registers
-from app.services import update_import as updates
 from app.services.errors import ValidationError
 from app.utils import runtime
-
-ROOT = Path(__file__).resolve().parents[2]
-SAMPLE = json.loads(
-    (ROOT / "sample_data" / "2026-12-09T1430_PER-001_claude-code.json").read_text("utf-8"))
 
 
 @pytest.fixture
@@ -35,11 +28,6 @@ def settings(tmp_path):
 @pytest.fixture
 def project(session):
     return projects.create_project(session, name="Personal PM build", status="Planned")
-
-
-def drop(settings, doc, name):
-    (settings.inbox_dir / f"{name}.json").write_text(
-        json.dumps(doc | {"update_id": name}), encoding="utf-8")
 
 
 def test_at009_overdue_actions(session, project):
@@ -77,15 +65,13 @@ def test_at012_restore_backup(settings, monkeypatch):
         runtime.reset_database_cache()
 
 
-def test_at014_core_functions_work_without_network(session, project, settings, monkeypatch):
+def test_at014_core_functions_work_without_network(session, project, monkeypatch):
     def no_network(*_a, **_k):
         raise AssertionError("network access attempted")
     monkeypatch.setattr(socket.socket, "connect", no_network)
     monkeypatch.setattr(socket, "getaddrinfo", no_network)
     tool = registers.create_tool(session, "Offline tool")
     registers.create_session(session, project.id, date(2026, 12, 9), tool.id, "offline work")
-    drop(settings, SAMPLE, "upd-offline")
-    assert inbox.scan_inbox(session, settings)[0].disposition == "applied"
     export_service.to_xlsx_bytes(export_service.export_all(session))
 
 
@@ -148,44 +134,3 @@ def test_at022_no_closure_without_definition_of_done(session):
     assert p.status == "Completed"
 
 
-def test_at023_valid_update_applied_status_waits(session, project, settings):
-    drop(settings, SAMPLE, "upd-ok")
-    (out,) = inbox.scan_inbox(session, settings)
-    assert out.disposition == "applied"
-    assert registers.list_sessions(session, project.id)
-    assert registers.list_links(session, project.id)
-    assert registers.list_lessons(session, project.id)
-    assert len(registers.list_actions(session, project.id)) == 1
-    assert project.status == "Planned"  # proposed Active is waiting
-    assert any(i.kind == "status_change" for i in updates.list_review_items(session))
-
-
-def test_at024_reimport_creates_no_duplicates(session, project, settings):
-    drop(settings, SAMPLE, "upd-dup")
-    inbox.scan_inbox(session, settings)
-    before = (len(registers.list_sessions(session, project.id)),
-              len(registers.list_actions(session, project.id)),
-              len(registers.list_lessons(session, project.id)))
-    drop(settings, SAMPLE, "upd-dup")
-    assert inbox.scan_inbox(session, settings)[0].disposition == "duplicate"
-    after = (len(registers.list_sessions(session, project.id)),
-             len(registers.list_actions(session, project.id)),
-             len(registers.list_lessons(session, project.id)))
-    assert before == after
-
-
-def test_at025_hold_unknown_project_and_secret_reject_malformed(session, project, settings):
-    unknown = copy.deepcopy(SAMPLE)
-    unknown["project"]["project_id"] = "PER-999"
-    drop(settings, unknown, "upd-unknown")
-    secret = copy.deepcopy(SAMPLE)
-    secret["lessons"][0]["lesson"] = "key sk-ant-" + "z" * 30
-    drop(settings, secret, "upd-secret")
-    (settings.inbox_dir / "upd-broken.json").write_text("{oops", encoding="utf-8")
-    outcomes = {o.file_name: o.disposition for o in inbox.scan_inbox(session, settings)}
-    assert outcomes == {"upd-broken.json": "rejected", "upd-secret.json": "held",
-                        "upd-unknown.json": "held"}
-    assert (settings.rejected_dir / "upd-broken.json").exists()
-    assert (settings.rejected_dir / "upd-broken.json.error.txt").exists()
-    assert registers.list_sessions(session, project.id) == []
-    assert len(projects.list_projects(session)) == 1

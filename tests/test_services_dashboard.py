@@ -5,7 +5,6 @@ import pytest
 from app.services import dashboard as D
 from app.services import projects as P
 from app.services import registers as R
-from app.services import spend as S
 
 TODAY = date(2026, 12, 9)  # a Wednesday; current week starts 2026-12-07
 
@@ -58,18 +57,6 @@ def test_action_flow_done_per_day_and_burnup(session, world):
     assert D.action_flow(session, project_id=b.id)["Done"] == 1
 
 
-def test_spend_by_month_keeps_unknown_as_none(session, world):
-    a, *_rest, _claude = world
-    S.add_usage_cost(session, a.id, "2026-12", 10)
-    S.set_budget(session, None, 50)
-    sm = D.spend_by_month(session, TODAY, months=3)
-    assert sm.months == ["2026-10", "2026-11", "2026-12"]
-    assert sm.values[:2] == [20.0, 20.0]  # unallocated subscription counts at portfolio level
-    assert sm.values[2] == 30.0 and sm.budget == 50
-    one = D.spend_by_month(session, TODAY, months=2, project_id=a.id)
-    assert one.values == [None, 10.0] and one.budget is None  # nothing recorded = unknown
-
-
 def test_due_soon_and_overdue(session, world):
     a, *_ = world
     R.create_action(session, a.id, "late", due_date=date(2026, 12, 1))
@@ -109,12 +96,11 @@ def test_portfolio_kpis(session, world):
     assert k.active == 2 and k.stale == 0 and k.overdue_actions == 1
     assert k.on_track_pct == 50.0  # A fine, B has an overdue action
     assert k.outputs_to_review == 1
-    assert k.month_spend == 20.0 and k.month_budget is None
 
 
 def test_portfolio_kpis_with_no_projects_are_unknown(session):
     k = D.portfolio_kpis(session, TODAY, 14)
-    assert (k.active, k.on_track_pct, k.month_spend) == (0, None, None)
+    assert (k.active, k.on_track_pct) == (0, None)
 
 
 def test_cockpit_kpis(session, world):
@@ -124,28 +110,14 @@ def test_cockpit_kpis(session, world):
     from app.services import milestones as M
     M.create_milestone(session, a.id, "m1", status="Achieved")
     M.create_milestone(session, a.id, "m2")
-    S.set_budget(session, a.id, 100)
     k = D.cockpit_kpis(session, a.id, TODAY, 14)
     assert (k.actions_done, k.actions_total, k.actions_done_pct) == (1, 2, 50.0)
     assert (k.milestones_achieved, k.milestones_total) == (1, 2)
     assert k.minutes_logged == 30 and k.sessions_without_duration == 2  # s2 and the June session
-    assert k.month_budget == 100 and k.last_activity is not None
+    assert k.last_activity is not None
     empty = P.create_project(session, name="empty")
     e = D.cockpit_kpis(session, empty.id, TODAY, 14)
-    assert e.actions_done_pct is None and e.minutes_logged is None and e.month_spend is None
-
-
-def test_spend_by_tool(session):
-    p = P.create_project(session, name="p")
-    claude = R.create_tool(session, "Claude", monthly_cost=20)
-    api = R.create_tool(session, "API")
-    R.create_tool(session, "Free")
-    S.add_usage_cost(session, p.id, "2026-12", 5, tool_id=api.id)
-    S.add_usage_cost(session, p.id, "2026-12", 3, tool_id=claude.id)
-    S.add_usage_cost(session, p.id, "2026-12", 2)
-    S.add_usage_cost(session, p.id, "2026-11", 99, tool_id=api.id)
-    assert D.spend_by_tool(session, "2026-12") == {"Claude": 23.0, "API": 5.0, "No tool": 2.0}
-    assert D.spend_by_tool(session, "2020-01") == {"Claude": 20.0}
+    assert e.actions_done_pct is None and e.minutes_logged is None
 
 
 def test_sessions_by_day_and_tool():

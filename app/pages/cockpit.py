@@ -6,15 +6,10 @@ from app.services import dashboard as dash
 from app.ui import charts
 from app.ui import components as C
 from app.ui import tokens as T
-from app.utils.notices import pending_notice
 from app.utils.runtime import db_session, get_settings
 from app.utils.ui import selected_project
 
 TODAY = date.today()
-
-
-def _money(value: float | None) -> str | None:
-    return None if value is None else f"{value:,.2f}"
 
 
 def _header(project) -> None:
@@ -31,7 +26,6 @@ def _kpis(session, project) -> None:
     time_value = None if minutes is None else f"{minutes // 60} h {minutes % 60:02d} min"
     time_ctx = (f"{k.sessions_without_duration} session(s) without duration"
                 if k.sessions_without_duration else None)
-    budget = f"of {_money(k.month_budget)} budget" if k.month_budget is not None else "no budget set"
     C.kpi_strip([
         C.Kpi("Actions done", None if k.actions_done_pct is None else f"{k.actions_done_pct:g}%",
               context=f"{k.actions_done} of {k.actions_total}"),
@@ -40,7 +34,6 @@ def _kpis(session, project) -> None:
         C.Kpi("Last activity", k.last_activity, context="stale" if k.stale else None),
         C.Kpi("Time logged", time_value, context=time_ctx),
         C.Kpi("Outputs to review", k.outputs_to_review),
-        C.Kpi("AI spend this month", _money(k.month_spend), context=budget),
     ])
 
 
@@ -111,7 +104,6 @@ def _show() -> None:
             C.empty_state("Only Personal projects have a cockpit.")
             return
         _header(project)
-        pending_notice(session, project.id)
         _kpis(session, project)
         _middle(session, project)
         _bottom(session, project)

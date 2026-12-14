@@ -3,27 +3,17 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from app.config import ensure_data_folders, resolve_data_dir
 from app.services import projects as P
 from app.services import registers as R
 from app.utils.runtime import db_session
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "app" / "pages"
-SAMPLE = (ROOT / "sample_data" / "2026-12-09T1430_PER-001_claude-code.json").read_text("utf-8")
 
 
 @pytest.fixture(autouse=True)
 def data_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("PERSONAL_PM_DATA_DIR", str(tmp_path / "data"))
-
-
-def inbox_dir() -> Path:
-    return ensure_data_folders(resolve_data_dir()).inbox_dir
-
-
-
-
 
 
 def test_home_board_and_quick_capture():

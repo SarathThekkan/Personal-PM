@@ -6,7 +6,6 @@ import pytest
 
 from app.services import projects as P
 from app.services import registers as R
-from app.services import spend as S
 from app.services import weekly_review as W
 
 TODAY = date(2026, 12, 20)
@@ -20,7 +19,7 @@ def world(session):
     paused = P.create_project(session, name="Paused", status="Paused")
     for p in (a, old, paused):
         p.created_at = datetime(2026, 10, 1)
-    t = R.create_tool(session, "Claude", monthly_cost=20)
+    t = R.create_tool(session, "Claude")
     R.create_session(session, a.id, date(2026, 12, 18), t.id, "in", duration_minutes=30)
     R.create_session(session, a.id, date(2026, 12, 19), t.id, "in no duration")
     R.create_session(session, a.id, date(2026, 12, 1), t.id, "out of period")
@@ -33,8 +32,6 @@ def world(session):
     les.created_at = datetime(2026, 12, 1)  # outside the period
     act = R.create_action(session, a.id, "Write docs", board_status="Next")
     act.updated_at = datetime(2026, 12, 19)
-    S.set_allocation(session, t.id, a.id, 50)
-    S.add_usage_cost(session, a.id, "2026-12", 4.0)
     return a, old
 
 
@@ -57,16 +54,6 @@ def test_review_sections(session, world):
     assert "PER-001 ACT-0001: Write docs" in r.focus_suggestions
 
 
-def test_spend_section_and_unknown(session, world):
-    r = W.build_review(session, START, END, 14)
-    row = next(x for x in r.spend if x["Project"] == "PER-001")
-    assert (row["Usage"], row["Subscription share"], row["Total"]) == (4.0, 10.0, 14.0)
-    other = next(x for x in r.spend if x["Project"] == "PER-002")
-    assert other["Total"] is None  # unknown, not zero
-    unalloc = next(x for x in r.spend if x["Project"] == "Unallocated subscriptions")
-    assert unalloc["Total"] == 10.0
-
-
 def test_time_spent_all_unknown_is_none(session):
     p = P.create_project(session, name="p", status="Active")
     t = R.create_tool(session, "T")
@@ -78,7 +65,7 @@ def test_time_spent_all_unknown_is_none(session):
 def test_excel_export(session, world):
     r = W.build_review(session, START, END, 14)
     book = pd.read_excel(io.BytesIO(W.review_xlsx(r, "Finish importer")), sheet_name=None)
-    assert {"Summary", "Sessions", "Time spent", "AI spend", "Focus suggestions"} <= set(book)
+    assert {"Summary", "Sessions", "Time spent", "Focus suggestions"} <= set(book)
     assert book["Summary"].iloc[0]["Planned focus (your note)"] == "Finish importer"
     assert len(book["Sessions"]) == 2
 

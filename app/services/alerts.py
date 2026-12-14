@@ -1,7 +1,7 @@
 """In-app alerts for personal projects (SRS Section 10). Read-only.
 
 Severity separates actual breaches from forecasts and warnings:
-  breach  = the condition is true now (overdue, over budget, backup failed)
+  breach  = the condition is true now (overdue, stale, backup failed)
   warning = approaching or needs attention (renewal soon, milestone soon, review waiting)
 """
 from __future__ import annotations
@@ -18,8 +18,6 @@ from app.services import health as health_service
 from app.services import milestones as milestone_service
 from app.services import projects as project_service
 from app.services import registers as reg
-from app.services import spend as spend_service
-from app.services import update_import as update_service
 
 BREACH, WARNING = "breach", "warning"
 
@@ -71,40 +69,8 @@ def compute_alerts(session: Session, today: date, settings: Settings) -> list[Al
         if t.renewal_date and 0 <= (t.renewal_date - today).days <= th.renewal_days:
             alerts.append(Alert("Renewal reminder", WARNING,
                                 f"{t.name} renews on {t.renewal_date}."))
-    alerts += _spend_alerts(session, today)
-    alerts += _inbox_alerts(session, settings)
     alerts += _backup_alerts(settings)
     return sorted(alerts, key=lambda a: (a.severity != BREACH, a.kind, a.project or ""))
-
-
-def _spend_alerts(session: Session, today: date) -> list[Alert]:
-    pf = spend_service.portfolio_spend(session, spend_service.month_key(today))
-    out = [Alert("AI spend warning", BREACH,
-                 f"{r.project.name} spent {r.spend.total:.2f} of its {r.budget:.2f} monthly budget.",
-                 r.project.business_id)
-           for r in pf.rows if r.status == "over"]
-    if pf.overall_status == "over":
-        out.append(Alert("AI spend warning", BREACH,
-                         f"Portfolio AI spend {pf.total:.2f} exceeds the {pf.overall_budget:.2f} "
-                         "monthly budget."))
-    return out
-
-
-def _inbox_alerts(session: Session, settings: Settings) -> list[Alert]:
-    out = []
-    pending = update_service.list_review_items(session)
-    if pending:
-        out.append(Alert("Inbox review", WARNING,
-                         f"{len(pending)} AI update item(s) wait for your confirmation."))
-    held = update_service.list_held(session)
-    if held:
-        out.append(Alert("Inbox review", WARNING, f"{len(held)} AI update file(s) are held."))
-    rejected = list(settings.rejected_dir.glob("*.error.txt")) if settings.rejected_dir.exists() \
-        else []
-    if rejected:
-        out.append(Alert("Inbox review", WARNING,
-                         f"{len(rejected)} AI update file(s) were rejected (see inbox/rejected)."))
-    return out
 
 
 def _backup_alerts(settings: Settings) -> list[Alert]:

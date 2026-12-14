@@ -12,29 +12,10 @@ ENV_VAR = "PERSONAL_PM_DATA_DIR"
 SUBFOLDERS = (
     "database",
     "projects",
-    "inbox",
-    "inbox/processed",
-    "inbox/rejected",
     "backups",
     "exports",
 )
 DEFAULT_STALE_DAYS = 14
-
-
-@dataclass(frozen=True)
-class AutoApply:
-    """Which update-file record types are applied without review (OD-015 defaults)."""
-
-    sessions: bool = True
-    links: bool = True
-    lessons: bool = True
-    actions: bool = True
-    decisions: bool = True
-    outputs: bool = True
-    next_action: bool = True
-    milestones: bool = True
-    spend: bool = True
-    profile: bool = True  # fills empty project fields only; changes are always reviewed
 
 
 @dataclass(frozen=True)
@@ -59,25 +40,12 @@ class AutoBackup:
 class Settings:
     data_dir: Path
     stale_days: int = DEFAULT_STALE_DAYS
-    auto_apply: AutoApply = AutoApply()
     alerts: AlertThresholds = AlertThresholds()
     backup: AutoBackup = AutoBackup()
 
     @property
     def database_path(self) -> Path:
         return self.data_dir / "database" / "personal_pm.sqlite"
-
-    @property
-    def inbox_dir(self) -> Path:
-        return self.data_dir / "inbox"
-
-    @property
-    def processed_dir(self) -> Path:
-        return self.inbox_dir / "processed"
-
-    @property
-    def rejected_dir(self) -> Path:
-        return self.inbox_dir / "rejected"
 
     @property
     def backups_dir(self) -> Path:
@@ -123,14 +91,6 @@ def _read_toml(repo_root: Path) -> dict:
         return {}
 
 
-def _auto_apply_from(data: dict) -> AutoApply:
-    section = data.get("auto_apply")
-    if not isinstance(section, dict):
-        return AutoApply()
-    known = {f.name for f in fields(AutoApply)}
-    return AutoApply(**{k: v for k, v in section.items() if k in known and isinstance(v, bool)})
-
-
 def _alerts_from(data: dict) -> AlertThresholds:
     section = data.get("alerts")
     if not isinstance(section, dict):
@@ -158,7 +118,6 @@ def ensure_data_folders(data_dir: Path, repo_root: Path = REPO_ROOT) -> Settings
     return Settings(
         data_dir=data_dir,
         stale_days=stale if isinstance(stale, int) and stale > 0 else DEFAULT_STALE_DAYS,
-        auto_apply=_auto_apply_from(data),
         alerts=_alerts_from(data),
         backup=_backup_from(data),
     )

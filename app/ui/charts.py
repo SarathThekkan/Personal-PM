@@ -115,19 +115,6 @@ def sparkline(values: Sequence[float | None]):
     return fig
 
 
-def budget_bars(months: Sequence[str], values: Sequence[float | None], budget: float | None):
-    """Monthly spend; a bar above the budget turns breach red; the budget is a dark marker line."""
-    if not months or not _has_values(values):
-        return None
-    colours = [T.STATUS["breach"][0] if (budget is not None and v is not None and v > budget)
-               else T.ACTUAL for v in values]
-    fig = _fig()
-    fig.add_bar(x=list(months), y=list(values), name="Spend", marker_color=colours)
-    if budget is not None:
-        fig.add_scatter(x=list(months), y=[budget] * len(months), name="Budget", mode="lines",
-                        line={"color": T.TARGET_MARKER, "width": 2})
-    return fig
-
 
 def _cutoff(fig: go.Figure, x: Any) -> None:
     fig.add_shape(type="line", x0=x, x1=x, y0=0, y1=1, yref="paper",

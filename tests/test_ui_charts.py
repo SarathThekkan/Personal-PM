@@ -26,7 +26,6 @@ def test_every_builder_returns_none_for_empty_input():
     assert C.donut({}) is None and C.donut({"a": 0}) is None
     assert C.burnup([], [], []) is None
     assert C.sparkline([None, None]) is None and C.sparkline([]) is None
-    assert C.budget_bars([], [], 10) is None and C.budget_bars(["m"], [None], 10) is None
     assert C.s_curve([], [], []) is None
     assert C.period_and_cumulative([], [], []) is None
     assert C.evm_bars(None, None, None) is None
@@ -52,14 +51,6 @@ def test_donut_uses_status_colours_or_series_order():
 def test_burnup_colours():
     fig = C.burnup(["w1", "w2"], [1, 3], [5, 5])
     assert [(t.name, t.line.color) for t in fig.data] == [("Scope", T.PLANNED), ("Done", T.ACTUAL)]
-
-
-def test_budget_bar_turns_red_over_budget():
-    fig = C.budget_bars(["Oct", "Nov", "Dec"], [40, 60, None], 50)
-    assert list(fig.data[0].marker.color) == [T.ACTUAL, T.STATUS["breach"][0], T.ACTUAL]
-    assert fig.data[1].name == "Budget" and fig.data[1].line.color == T.TARGET_MARKER
-    assert list(fig.data[0].y) == [40, 60, None]  # unknown month is a gap, not zero
-    assert len(C.budget_bars(["Oct"], [10], None).data) == 1  # no budget -> no line
 
 
 def test_s_curve_conventions():
