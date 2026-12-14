@@ -148,7 +148,7 @@ def css_text() -> str:
         "text": T.TEXT, "text-2": T.TEXT_2, "card": T.CARD, "border": T.CARD_BORDER,
         "track": T.TRACK, "accent": T.ACCENT, "marker": T.TARGET_MARKER,
         "good": T.STATUS["good"][0], "breach": T.STATUS["breach"][0],
-        "navy": T.NAVY,
+        "navy": T.NAVY, "sticky": T.STICKY, "sticky-border": T.STICKY_BORDER,
     }
     root = ":root{" + "".join(f"--pm-{k}:{v};" for k, v in variables.items()) + "}"
     return root + "\n" + CSS_PATH.read_text("utf-8")

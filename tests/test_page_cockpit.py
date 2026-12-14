@@ -6,6 +6,7 @@ from streamlit.testing.v1 import AppTest
 
 from app.services import dashboard as D
 from app.services import milestones as M
+from app.services import notes as N
 from app.services import projects as P
 from app.services import registers as R
 from app.utils.runtime import db_session
@@ -101,3 +102,32 @@ def test_populated_cockpit_renders():
                      "0 of 2 achieved (0%)", "Done per day", "Action flow"):
         assert expected in text, expected
     assert any("Buy sensor" in i.value for i in at.info)
+
+
+def note_box(at):
+    return next(t for t in at.text_area if t.label == "Sticky note")
+
+
+def test_sticky_note_autosaves_and_reloads_per_project():
+    with db_session() as s:
+        a = P.create_project(s, name="A", status="Active").id
+        b = P.create_project(s, name="B", status="Active").id
+        N.save_note(s, b, "note for B")
+    at = run(a)
+    assert note_box(at).value == "" and not [c for c in at.caption if c.value == "Saved"]
+    note_box(at).set_value("note for A").run()
+    assert not at.exception, at.exception
+    assert [c.value for c in at.caption if c.value == "Saved"]
+    with db_session() as s:
+        assert N.get_note(s, a) == "note for A"
+    at.session_state[PROJECT_KEY] = b
+    at.run()
+    assert note_box(at).value == "note for B"
+    assert not [c for c in at.caption if c.value == "Saved"]
+    at.session_state[PROJECT_KEY] = a
+    at.run()
+    assert note_box(at).value == "note for A"
+
+
+def test_no_sticky_note_without_a_project():
+    assert not run().text_area

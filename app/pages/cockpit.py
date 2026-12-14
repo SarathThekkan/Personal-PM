@@ -1,8 +1,11 @@
 from datetime import date
 
 import streamlit as st
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.services import dashboard as dash
+from app.services import notes
+from app.services.errors import NotFoundError
 from app.ui import charts
 from app.ui import components as C
 from app.ui import tokens as T
@@ -10,6 +13,7 @@ from app.utils.runtime import db_session, get_settings
 from app.utils.ui import selected_project
 
 TODAY = date.today()
+NOTE_STATE = "pm_note_state"  # (project id, saved?) of the latest autosave
 
 
 def _header(project) -> None:
@@ -92,6 +96,30 @@ def _notes(session, project) -> None:
             C.empty_state("No decisions or lessons yet.")
 
 
+def _save_note(project_id: int, key: str) -> None:
+    try:
+        with db_session() as session:
+            notes.save_note(session, project_id, st.session_state[key])
+        st.session_state[NOTE_STATE] = (project_id, True)
+    except (NotFoundError, SQLAlchemyError):
+        st.session_state[NOTE_STATE] = (project_id, False)
+
+
+def _sticky_note(session, project) -> None:
+    """Floating note, bottom right. The widget key is per project, so switching reloads it."""
+    key = f"pm_note_{project.id}"
+    if key not in st.session_state:
+        st.session_state[key] = notes.get_note(session, project.id)
+    state = st.session_state.pop(NOTE_STATE, None)
+    with st.container(key="pm-sticky"), st.popover("Note", icon=":material/sticky_note_2:"):
+        st.text_area("Sticky note", key=key, height=220, on_change=_save_note,
+                     args=(project.id, key), placeholder=f"Notes for {project.name}")
+        if state == (project.id, True):
+            st.caption("Saved")
+        elif state == (project.id, False):
+            st.error("The note could not be saved. Copy your text and try again.")
+
+
 def _show() -> None:
     with db_session() as session:
         project = selected_project(session)
@@ -108,6 +136,7 @@ def _show() -> None:
         _middle(session, project)
         _activity(session, project)
         _notes(session, project)
+        _sticky_note(session, project)
 
 
 _show()

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from alembic import command
+from alembic.script import ScriptDirectory
 
 from app.config import ensure_data_folders
 from app.database import migrate as M
@@ -31,7 +32,7 @@ def make_scripts(tmp_path: Path, body: str | None) -> Path:
             "import sqlalchemy as sa",
             "from alembic import op",
             'revision = "9001"',
-            'down_revision = "0020"',
+            f'down_revision = "{ScriptDirectory(str(dest)).get_current_head()}"',
             "branch_labels = None",
             "depends_on = None",
             "",

@@ -39,7 +39,7 @@ def _enable_foreign_keys(dbapi_connection, _record) -> None:
 
 
 def make_engine(url: str) -> Engine:
-    engine = create_engine(url)
+    engine = create_engine(url, hide_parameters=True)
     if url.startswith("sqlite"):
         event.listen(engine, "connect", _enable_foreign_keys)
     return engine

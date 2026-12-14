@@ -41,6 +41,16 @@ class ProjectSettings(CommonFields, Base):
     project: Mapped[Project] = relationship(back_populates="settings")
 
 
+class ProjectNote(Base):
+    """The sticky note on a project cockpit: one per project. Private: never exported."""
+
+    __tablename__ = "project_notes"
+
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), primary_key=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class AuditLog(Base):
     """Trace of changes to statuses, dates and other important fields (SRS 17.1 #3)."""
 

@@ -37,3 +37,6 @@ html, body, [class*="st-"] { font-feature-settings: "tnum"; }
 .pm-cardmeta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--pm-text-2); }
 .pm-cardid { font-size: 12px; color: var(--pm-text-2); font-weight: 600; }
 .pm-cardtitle { font-size: 13px; font-weight: 600; color: var(--pm-text); margin: 2px 0; }
+[class*="st-key-pm-sticky"] { position: fixed; right: 24px; bottom: 24px; z-index: 1000; width: auto !important; }
+[class*="st-key-pm-sticky"] button { background: var(--pm-sticky) !important; border-color: var(--pm-sticky-border) !important;
+  color: var(--pm-text); box-shadow: 0 4px 12px color-mix(in srgb, var(--pm-navy) 25%, transparent); }
