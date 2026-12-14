@@ -7,6 +7,7 @@ from app.database.migrate import MigrationError
 from app.integrations import backup
 from app.services import alerts as alert_service
 from app.services import projects as project_service
+from app.services import updates
 from app.ui import components as C
 from app.ui import shell
 from app.utils.runtime import db_session, get_settings
@@ -22,6 +23,19 @@ def backup_on_start() -> None:
     st.session_state["backup_checked"] = True
     if backup.run_auto_backup(get_settings()):
         st.toast("Automatic backup created.")
+
+
+def import_updates_on_start() -> None:
+    """Apply waiting /pm-update files once per browser session, after the automatic backup."""
+    if st.session_state.get("inbox_checked"):
+        return
+    st.session_state["inbox_checked"] = True
+    results = updates.import_inbox(get_settings(), db_session)
+    done = sum(r.ok for r in results)
+    if done:
+        st.toast(f"{done} update(s) imported.")
+    if len(results) > done:
+        st.toast(f"{len(results) - done} update(s) not imported. See Export and backup.")
 
 
 def show_alert_count() -> None:
@@ -40,6 +54,7 @@ def main() -> None:
     shell.show_logo()
     try:
         backup_on_start()
+        import_updates_on_start()
         project_selector()
         show_alert_count()
     except MigrationError as exc:

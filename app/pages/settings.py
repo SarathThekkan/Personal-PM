@@ -6,6 +6,7 @@ import streamlit as st
 from app.integrations import backup
 from app.services import export as export_service
 from app.services import projects as project_service
+from app.services import updates
 from app.ui import components as C
 from app.utils import runtime
 from app.utils.runtime import db_session, get_settings
@@ -90,11 +91,27 @@ def _backups() -> None:
         st.button("Restore", on_click=_restore, disabled=not confirmed)
 
 
+def _updates() -> None:
+    settings = get_settings()
+    with C.card("Updates from Claude"):
+        st.caption(f"/pm-update files are read from {settings.inbox_dir} when the app starts.")
+        if st.button("Check inbox now"):
+            results = updates.import_inbox(settings, db_session)
+            if not results:
+                st.info("No files are waiting.")
+            for r in results:
+                (st.success if r.ok else st.error)(f"{r.file}: {r.message}")
+        if rejected := updates.rejected_files(settings):
+            st.caption("Rejected files, each with its reason beside it in inbox/rejected: "
+                       + ", ".join(rejected))
+
+
 def _show() -> None:
     C.page_header("Export and backup", "Take your data out, or keep a safe copy of it.")
     flash = st.session_state.pop(FLASH, None)
     if flash:
         (st.success if flash[0] else st.error)(flash[1])
+    _updates()
     _export()
     _backups()
 

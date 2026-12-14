@@ -34,6 +34,23 @@ The app opens in your browser. Other devices on your network cannot reach it.
 
 A dash means the value is unknown; it never means zero.
 
+## Updates from Claude (`/pm-update`)
+
+At the end of a Claude session, run `/pm-update`. It writes a file into the data folder's
+`inbox/`. Personal PM imports it when the app starts, or when you press **Check inbox now** on
+Export and backup. It can change the next action and add or update actions, milestones,
+decisions and lessons, without asking first. The same title or text is never added twice.
+
+To link a project folder, put this `.personal_pm.json` in its root (keep it out of public
+repositories), with the ID shown on the Projects page:
+
+```json
+{"project_id": "PER-001", "project_name": "My project"}
+```
+
+A file that cannot be read, names an unknown project or looks like it holds a key or password
+moves to `inbox/rejected/`, with the reason beside it.
+
 ## Export, backup and restore
 
 On **Settings > Export and backup**:

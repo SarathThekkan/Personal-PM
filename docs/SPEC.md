@@ -28,6 +28,11 @@ Records are archived, not deleted. An unknown value stays empty; it is never sho
 Some tables inherited from the parent app (AI tools and sessions, links, outputs, engineering)
 are still in the schema but have no page.
 
+## Updates from Claude
+
+The `/pm-update` skill writes one JSON file (`pm-update/1`, see the skill) into `inbox/`. A file
+is applied completely or rejected, then moved to `inbox/processed/` or `inbox/rejected/`.
+
 ## Sticky note
 
 One note per project (`project_notes`: project, text, updated time). The yellow **Note** button

@@ -1,9 +1,9 @@
-"""P02: the AI-update inbox and AI-spend code are gone (database tables stay until P08)."""
+"""P02: the old AI-update and AI-spend code are gone (database tables stay until P08)."""
 from importlib.util import find_spec
 
 import pytest
 
-from app.config import Settings, ensure_data_folders
+from app.config import ensure_data_folders
 
 
 @pytest.mark.parametrize("module", [
@@ -16,7 +16,5 @@ def test_module_removed(module):
     assert find_spec(package) is None or find_spec(module) is None
 
 
-def test_data_folder_has_no_inbox(tmp_path):
-    settings = ensure_data_folders(tmp_path / "data", repo_root=tmp_path)
-    assert not (tmp_path / "data" / "inbox").exists()
-    assert not hasattr(Settings, "inbox_dir") and not hasattr(settings, "auto_apply")
+def test_the_old_auto_apply_settings_stay_gone(tmp_path):
+    assert not hasattr(ensure_data_folders(tmp_path / "data", repo_root=tmp_path), "auto_apply")

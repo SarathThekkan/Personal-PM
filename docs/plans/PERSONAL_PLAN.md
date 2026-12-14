@@ -20,3 +20,5 @@ Overview and Work. `sample_data/` and the AI-update tests were removed in P02.
 - [x] **P10 Verify and release.** All tests and ruff clean, click through every page, `python scripts/check_public_safety.py`, tag `v0.1.0`, add a non-blocking owner question for visual sign-off.
 
 Done when: the sidebar shows only Overview and Work (plus Settings), every cockpit has a working sticky note, and the suite is green.
+
+- [x] **P11 Session updates** (owner request 2026-12-14). `/pm-update` skill and inbox import.

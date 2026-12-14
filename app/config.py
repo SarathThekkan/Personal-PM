@@ -14,6 +14,7 @@ SUBFOLDERS = (
     "projects",
     "backups",
     "exports",
+    "inbox",
 )
 DEFAULT_STALE_DAYS = 14
 
@@ -48,6 +49,10 @@ class Settings:
     @property
     def backups_dir(self) -> Path:
         return self.data_dir / "backups"
+
+    @property
+    def inbox_dir(self) -> Path:
+        return self.data_dir / "inbox"
 
     @property
     def exports_dir(self) -> Path:
