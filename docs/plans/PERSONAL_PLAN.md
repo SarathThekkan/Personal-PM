@@ -22,3 +22,4 @@ Overview and Work. `sample_data/` and the AI-update tests were removed in P02.
 Done when: the sidebar shows only Overview and Work (plus Settings), every cockpit has a working sticky note, and the suite is green.
 
 - [x] **P11 Session updates** (owner request 2026-12-14). `/pm-update` skill and inbox import.
+- [x] **P12 Picker and project links** (owner request 2026-12-23). The sidebar picker keeps every choice; clicking a project on the Projects page opens its cockpit.

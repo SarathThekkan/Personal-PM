@@ -5,6 +5,7 @@ from streamlit.testing.v1 import AppTest
 
 from app.services import projects as P
 from app.utils.runtime import db_session
+from app.utils.ui import PROJECT_KEY
 
 PAGE = str(Path(__file__).resolve().parents[1] / "app" / "pages" / "projects.py")
 
@@ -75,3 +76,33 @@ def test_closing_without_definition_of_done_is_refused_on_page():  # AT-022 (UI)
     assert at.error and "definition of done" in at.error[0].value
     with db_session() as s:
         assert P.get_project(s, 1).status == "Active"
+
+
+def click_row(monkeypatch, row, *, archived=False):
+    """Click a cell of the project table; returns the app and the pages it opened."""
+    opened = []
+    monkeypatch.setattr("streamlit.switch_page", opened.append)
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
+    if archived:
+        next(c for c in at.checkbox if c.label == "Show archived").check().run()
+    key = next(d.key for d in at.dataframe)
+    at.session_state[key] = {"selection": {"rows": [], "columns": [], "cells": [(row, "Name")]}}
+    at.run()
+    assert not at.exception, at.exception
+    return at, opened
+
+
+def test_clicking_a_listed_project_opens_its_cockpit(monkeypatch):
+    with db_session() as s:
+        P.create_project(s, name="First")
+        second = P.create_project(s, name="Second").id
+    at, opened = click_row(monkeypatch, 1)
+    assert opened == ["pages/cockpit.py"]
+    assert at.session_state[PROJECT_KEY] == second
+
+
+def test_clicking_an_archived_project_explains_instead_of_opening(monkeypatch):
+    with db_session() as s:
+        P.archive_project(s, P.create_project(s, name="Old").id)
+    at, opened = click_row(monkeypatch, 0, archived=True)
+    assert opened == [] and any("Reopen" in i.value for i in at.info)

@@ -16,3 +16,4 @@
 | 2026-12-14 | P10 | All pages opened in a browser with demo data; tagged v0.1.0. | Q-005 visual sign-off. P08 optional. |
 | 2026-12-14 | P11 | Added /pm-update: skill, inbox import at start and on request. 247 tests pass. | Q-005 visual sign-off. |
 | 2026-12-23 | P11 | The project moved to a new folder. /pm-update no longer creates a missing inbox: it reports it, so updates cannot pile up unseen in an old location. 247 tests pass. | Q-005 visual sign-off. |
+| 2026-12-23 | P12 | Fixed the sidebar project picker, which lost every second choice. Clicking a project on the Projects page opens its cockpit. 252 tests pass. | Owner decision on the cockpit chart changes. |

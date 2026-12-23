@@ -24,7 +24,8 @@ The app opens in your browser. Other devices on your network cannot reach it.
   a failed backup.
 - **Weekly review**: pick a period to see active and stale projects, decisions and lessons.
   Add a focus note and download the review as Excel.
-- **Projects**: create, edit, archive and reopen. A project can be Completed only when it has a
+- **Projects**: click a project in the list to open its cockpit. Create, edit, archive and
+  reopen here too. A project can be Completed only when it has a
   definition of done.
 - **Project cockpit**: goal, next action, figures, charts, and what is due. In the **Notes**
   card, choose Decision or Lesson, write a line and press **Add**. The yellow **Note** button

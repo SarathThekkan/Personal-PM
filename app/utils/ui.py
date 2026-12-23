@@ -8,24 +8,33 @@ from app.services import projects as project_service
 from app.utils.runtime import db_session
 
 PROJECT_KEY = "selected_project_id"
+PICKER_KEY = "pm_project_picker"
+ALL_PROJECTS = 0  # picker value; None would mean "nothing selected" to Streamlit
 
 
 def current_project_id() -> int | None:
     return st.session_state.get(PROJECT_KEY)
 
 
+def _store_choice() -> None:
+    st.session_state[PROJECT_KEY] = st.session_state[PICKER_KEY] or None
+
+
 def project_selector() -> None:
-    """Sidebar selector; stores the chosen project's internal ID in session state."""
+    """Sidebar selector; stores the chosen project's internal ID in session state.
+
+    The fixed key matters: without it the widget's identity followed `index`, so every choice
+    made a new widget and the next click was lost. PROJECT_KEY stays separate because pages set
+    it too, which Streamlit forbids for the key of a widget already drawn."""
     with db_session() as session:
-        projects = project_service.list_projects(session)
-        options: dict[str, int | None] = {"All projects": None}
-        for p in projects:
-            options[f"{p.business_id} · {p.name}"] = p.id
-    labels = list(options)
+        labels = {ALL_PROJECTS: "All projects"}
+        for p in project_service.list_projects(session):
+            labels[p.id] = f"{p.business_id} · {p.name}"
     current = current_project_id()
-    index = next((i for i, label in enumerate(labels) if options[label] == current), 0)
-    choice = st.sidebar.selectbox("Project", labels, index=index)
-    st.session_state[PROJECT_KEY] = options[choice]
+    st.session_state[PROJECT_KEY] = current if current in labels else None
+    st.session_state[PICKER_KEY] = st.session_state[PROJECT_KEY] or ALL_PROJECTS
+    st.sidebar.selectbox("Project", list(labels), key=PICKER_KEY, format_func=labels.get,
+                         on_change=_store_choice)
 
 
 def require_project(project: Project | None) -> bool:

@@ -54,6 +54,18 @@ def _create_form() -> None:
                 st.error(str(exc))
 
 
+def _open(projects, row: int) -> None:
+    """Open the cockpit of the clicked row; the sidebar picker follows."""
+    if row >= len(projects):  # the list became shorter since the click
+        return
+    project = projects[row]
+    if project.archived_at is not None:
+        st.info(f"{project.business_id} is archived. Reopen it below to see its cockpit.")
+        return
+    st.session_state[PROJECT_KEY] = project.id
+    st.switch_page("pages/cockpit.py")
+
+
 def _table(session) -> list:
     c1, _, c3 = st.columns(3)
     status = c1.selectbox("Filter by status", ["All", *domain.PROJECT_STATUSES])
@@ -64,12 +76,16 @@ def _table(session) -> list:
         track=None if track == "All" else track, include_archived=archived,
     )
     if projects:
-        st.dataframe(pd.DataFrame([
+        st.caption("Click a project to open its cockpit.")
+        event = st.dataframe(pd.DataFrame([
             {"ID": p.business_id, "Name": p.name, "Track": p.track, "Status": p.status,
              "Priority": p.priority, "Classification": p.data_classification,
              "Next action": p.next_action, "Archived": p.archived_at is not None}
             for p in projects
-        ]), hide_index=True, width="stretch")
+        ]), hide_index=True, width="stretch", key="pm_projects_table",
+            on_select="rerun", selection_mode="single-cell")
+        if event.selection.cells:
+            _open(projects, event.selection.cells[0][0])
     else:
         st.caption("No projects yet. Use “New project” above.")
     return projects
