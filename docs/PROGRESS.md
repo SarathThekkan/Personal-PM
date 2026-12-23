@@ -15,3 +15,4 @@
 | 2026-12-14 | P10a | Removed leftover AI-session, link and output items from Projects, Weekly review, Alerts, Export, Action board and Milestones. Tables and data are kept. | P10. |
 | 2026-12-14 | P10 | All pages opened in a browser with demo data; tagged v0.1.0. | Q-005 visual sign-off. P08 optional. |
 | 2026-12-14 | P11 | Added /pm-update: skill, inbox import at start and on request. 247 tests pass. | Q-005 visual sign-off. |
+| 2026-12-23 | P11 | The project moved to a new folder. /pm-update no longer creates a missing inbox: it reports it, so updates cannot pile up unseen in an old location. 247 tests pass. | Q-005 visual sign-off. |

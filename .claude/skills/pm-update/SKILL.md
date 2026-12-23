@@ -25,6 +25,9 @@ offer to create `.personal_pm.json`. Never invent an ID. If the repository is pu
 Inbox folder, first that exists: `"inbox"` in `.personal_pm.json`; `$PERSONAL_PM_DATA_DIR/inbox`;
 the default line at the end of this file. If there is none, ask.
 
+The inbox folder must already exist. If it does not, never create it: Personal PM has been moved.
+Tell the user, and ask for the new location.
+
 ## 2. Collect facts
 
 Use this conversation, `git log` and `git diff --stat` for the session, and the project's plan,
