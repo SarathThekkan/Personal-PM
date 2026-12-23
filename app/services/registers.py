@@ -3,7 +3,7 @@ sessions, links, outputs). Business IDs are unique per project (SRS 6.4); record
 archived, never deleted."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, time
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -90,19 +90,26 @@ ACTION_FIELDS = ("title", "description", "board_status", "owner", "due_date", "p
                  "closure_evidence")
 
 
-def create_action(session: Session, project_id: int, title: str, **fields: Any) -> Action:
+def _done_at(day: date | None) -> datetime:
+    """Completion time: now, or noon of an earlier `day` for work recorded afterwards."""
+    now = utcnow()
+    return now if day is None or day >= now.date() else datetime.combine(day, time(12))
+
+
+def create_action(session: Session, project_id: int, title: str,
+                  completed_on: date | None = None, **fields: Any) -> Action:
     _unknown(fields, ACTION_FIELDS)
     title = _require(title, "title")
     _choice("board_status", fields.get("board_status"), domain.BOARD_STATUSES)
     _choice("priority", fields.get("priority"), domain.PRIORITIES)
     action = _create(session, Action, "ACT", project_id, title=title, **fields)
     if action.board_status == "Done":
-        action.completed_at = utcnow()
+        action.completed_at = _done_at(completed_on)
     return action
 
 
 def update_action(session: Session, action_id: int, changed_by: str | None = None,
-                  **changes: Any) -> Action:
+                  completed_on: date | None = None, **changes: Any) -> Action:
     action = base.get(session, Action, action_id)
     if action is None:
         raise NotFoundError(f"action {action_id} not found")
@@ -119,7 +126,7 @@ def update_action(session: Session, action_id: int, changed_by: str | None = Non
                           changed_by=changed_by)
         setattr(action, field, new)
     if "board_status" in changes:
-        action.completed_at = utcnow() if action.board_status == "Done" else None
+        action.completed_at = _done_at(completed_on) if action.board_status == "Done" else None
     session.flush()
     return action
 

@@ -89,6 +89,21 @@ def donut(parts: Mapping[str, float], centre_label: str | None = None,
     return fig
 
 
+def status_bars(counts: Mapping[str, int], colours: Mapping[str, str]):
+    """One horizontal bar per status in the given order, each with its count."""
+    if not any(counts.values()):
+        return None
+    names, values = list(counts), list(counts.values())
+    fig = _fig(240)
+    fig.add_bar(x=values, y=names, orientation="h", marker_color=[colours[n] for n in names],
+                text=[str(v) for v in values], textposition="outside", cliponaxis=False,
+                textfont={"size": 13, "color": T.TEXT}, width=0.6, showlegend=False,
+                hovertemplate="%{y}: %{x}<extra></extra>")
+    fig.update_xaxes(visible=False, range=[0, max(values) * 1.15])
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    return fig
+
+
 def burnup(periods: Sequence[str], done: Sequence[float | None], scope: Sequence[float | None]):
     """Done (blue) against total scope (slate)."""
     if not periods or not (_has_values(done) or _has_values(scope)):
@@ -179,10 +194,23 @@ def evm_bars(pv: float | None, ev: float | None, ac: float | None):
     return fig
 
 
+KIND_COLOURS = {"Achieved": T.STATUS["good"][0], "Critical": T.STATUS["breach"][0],
+                "Other": T.SERIES[3]}
+NAME_CHARS = 36  # longer names are cut on the axis and shown whole on hover
+
+
+def _kind(row: Mapping[str, Any]) -> str:
+    return "Achieved" if row.get("achieved") else "Critical" if row.get("critical") else "Other"
+
+
+def _short(name: str) -> str:
+    return name if len(name) <= NAME_CHARS else name[:NAME_CHARS - 1].rstrip() + "\u2026"
+
+
 def _diamonds(fig: go.Figure, rows: Sequence[Mapping[str, Any]]) -> None:
     if not rows:
         return
-    colours = [T.STATUS["breach"][0] if r.get("critical") else T.SERIES[0] for r in rows]
+    colours = [T.SERIES[0] if _kind(r) == "Other" else KIND_COLOURS[_kind(r)] for r in rows]
     fig.add_scatter(x=[r["start"] for r in rows], y=[r["name"] for r in rows], mode="markers",
                     marker={"symbol": "diamond", "size": 13, "color": colours}, name="Milestone",
                     hovertemplate="%{y}: %{x|%d %b %Y}<extra></extra>", cliponaxis=False)
@@ -199,25 +227,25 @@ def _month_step(rows: Sequence[Mapping[str, Any]], labels: int = 5) -> str:
 def timeline(rows: Sequence[Mapping[str, Any]], today: date | datetime | str | None = None,
              scale: str = "month"):
     """Gantt/milestone timeline. Each row: name, start, end, critical (bool), milestone (bool).
-    Activities are bars, milestones diamonds; critical ones are red; today is a red dashed line."""
+    Activities are bars, milestones diamonds; achieved ones are green, critical ones red; today is a red dashed line."""
     usable = [r for r in rows if r.get("start") and r.get("end")]
     if not usable:
         return None
     frame = [{"Name": r["name"], "Start": r["start"],
               "Finish": r["start"] if r.get("milestone") else r["end"],
-              "Kind": "Critical" if r.get("critical") else "Other"} for r in usable]
+              "Kind": _kind(r)} for r in usable]
     names = [f["Name"] for f in frame]
     fig = px.timeline(frame, x_start="Start", x_end="Finish", y="Name", color="Kind",
-                      color_discrete_map={"Critical": T.STATUS["breach"][0],
-                                          "Other": T.SERIES[3]},
+                      color_discrete_map=KIND_COLOURS,
                       category_orders={"Name": names})
     _diamonds(fig, [r for r in usable if r.get("milestone")])
-    fig.update_yaxes(categoryorder="array", categoryarray=names)
+    fig.update_yaxes(categoryorder="array", categoryarray=names, tickmode="array",
+                     tickvals=names, ticktext=[_short(n) for n in names])
     fig.update_layout(template=TEMPLATE_NAME, height=max(200, 36 * len(frame) + 60),
                       showlegend=False, margin={"l": 8, "r": 8, "t": 24, "b": 32})
     fig.update_yaxes(autorange="reversed", title=None, automargin=True)
     if scale == "month":
-        fig.update_xaxes(title=None, dtick=_month_step(usable), tickformat="%b %Y", tickangle=0)
+        fig.update_xaxes(title=None, dtick=_month_step(usable), tickformat="%b\n%Y", tickangle=0)
     else:
         fig.update_xaxes(title=None, dtick=7 * 86_400_000, tickformat="%d %b")
     if today is not None:

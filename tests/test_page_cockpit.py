@@ -12,7 +12,7 @@ from app.services import registers as R
 from app.utils.runtime import db_session
 from app.utils.ui import PROJECT_KEY
 
-PAGE = str(Path(__file__).resolve().parents[1] / "app" / "pages" / "cockpit.py")
+PAGE = str(Path(__file__).resolve().parents[1] / "app" / "views" / "cockpit.py")
 
 
 @pytest.fixture(autouse=True)
@@ -44,6 +44,7 @@ def test_undated_milestones_are_listed_with_completion():
         M.create_milestone(s, pid, "Design done", status="Achieved")
         M.create_milestone(s, pid, "Build done")
     at = run(pid)
+    at.toggle[0].set_value(True).run()
     text = html(at)
     assert not at.exception, at.exception
     assert "1 of 2 achieved (50%)" in text and "Design done" in text and "Build done" in text
@@ -99,7 +100,8 @@ def test_populated_cockpit_renders():
     assert not at.exception, at.exception
     text = html(at)
     for expected in ("Fix pump", "Use sqlite", "Label the hoses", "No date",
-                     "0 of 2 achieved (0%)", "Done per day", "Action flow"):
+                     "0 of 2 achieved (0%)", "Actions by status",
+                     "1 of 2 done, 1 left", "Overdue / due in 7 days"):
         assert expected in text, expected
     assert any("Buy sensor" in i.value for i in at.info)
 
@@ -164,3 +166,56 @@ def test_an_empty_note_is_refused():
     assert at.error
     with db_session() as s:
         assert R.list_lessons(s, pid) == []
+
+
+def test_cockpit_dropped_the_daily_chart():
+    with db_session() as s:
+        pid = P.create_project(s, name="p", status="Active").id
+        R.create_action(s, pid, "a", board_status="Done")
+    assert "Done per day" not in html(run(pid))
+
+
+def test_next_milestones_are_open_ones_with_dates_first(session):
+    p = P.create_project(session, name="p")
+    M.create_milestone(session, p.id, "done", target_date=date(2026, 1, 1), status="Achieved")
+    for month in range(1, 5):
+        M.create_milestone(session, p.id, f"m{month}", target_date=date(2027, month, 1))
+    M.create_milestone(session, p.id, "loose 1")
+    M.create_milestone(session, p.id, "loose 2")
+    tl = D.milestone_timeline(session, p.id)
+    short = tl.next_open(5)
+    assert [r["name"] for r in short.rows] == ["m1", "m2", "m3", "m4"]
+    assert short.undated == [("loose 1", "Planned")]
+    assert (short.achieved, short.total) == (1, 7)  # the count still covers every milestone
+    assert [r["achieved"] for r in tl.rows] == [True, False, False, False, False]
+
+
+def test_all_milestones_are_shown_on_request():
+    with db_session() as s:
+        pid = P.create_project(s, name="p", status="Active").id
+        M.create_milestone(s, pid, "Old one", status="Achieved")
+        for i in range(6):
+            M.create_milestone(s, pid, f"Step {i}")
+    at = run(pid)
+    assert "Step 4" in html(at) and "Step 5" not in html(at) and "Old one" not in html(at)
+    toggle = next(t for t in at.toggle if t.label == "Show all 7 milestones")
+    toggle.set_value(True).run()
+    assert not at.exception, at.exception
+    assert "Step 5" in html(at) and "Old one" in html(at)
+
+
+def test_no_toggle_when_nothing_is_hidden():
+    with db_session() as s:
+        pid = P.create_project(s, name="p", status="Active").id
+        M.create_milestone(s, pid, "Only")
+    assert not run(pid).toggle
+
+
+def test_long_attention_list_is_cut_with_a_pointer_to_the_board():
+    with db_session() as s:
+        pid = P.create_project(s, name="p", status="Active").id
+        for i in range(8):
+            R.create_action(s, pid, f"late {i}", due_date=date.today() - timedelta(days=9 - i))
+    at = run(pid)
+    assert "late 5" in html(at) and "late 6" not in html(at)
+    assert any("2 more" in c.value for c in at.caption)

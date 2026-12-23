@@ -23,18 +23,18 @@ class NavItem:
 
 SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
     ("Overview", (
-        NavItem("pages/home.py", "Portfolio", "dashboard", True),
-        NavItem("pages/alerts.py", "Alerts", "notifications"),
-        NavItem("pages/weekly.py", "Weekly review", "event_note"),
+        NavItem("views/home.py", "Portfolio", "dashboard", True),
+        NavItem("views/alerts.py", "Alerts", "notifications"),
+        NavItem("views/weekly.py", "Weekly review", "event_note"),
     )),
     ("Work", (
-        NavItem("pages/projects.py", "Projects", "folder"),
-        NavItem("pages/cockpit.py", "Project cockpit", "monitoring"),
-        NavItem("pages/actions.py", "Action board", "view_kanban"),
-        NavItem("pages/milestones.py", "Milestones", "flag"),
+        NavItem("views/projects.py", "Projects", "folder"),
+        NavItem("views/cockpit.py", "Project cockpit", "monitoring"),
+        NavItem("views/actions.py", "Action board", "view_kanban"),
+        NavItem("views/milestones.py", "Milestones", "flag"),
     )),
     ("Settings", (
-        NavItem("pages/settings.py", "Export and backup", "settings"),
+        NavItem("views/settings.py", "Export and backup", "settings"),
     )),
 )
 

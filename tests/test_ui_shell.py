@@ -29,7 +29,7 @@ def test_every_item_uses_a_material_icon_and_no_emoji():
 def test_every_page_file_is_listed_once():
     listed = [i.path for i in shell.all_items()]
     assert len(listed) == len(set(listed))
-    on_disk = {f"pages/{p.name}" for p in (ROOT / "app" / "pages").glob("*.py")
+    on_disk = {f"views/{p.name}" for p in (ROOT / "app" / "views").glob("*.py")
                if p.name != "__init__.py"}
     assert on_disk == set(listed)
     assert sum(i.default for i in shell.all_items()) == 1

@@ -41,7 +41,7 @@ paths. Sample data is synthetic. Real data lives outside the repo (see
 
 ## Code rules
 
-- Layers: `app/pages` (UI only) → `app/services` → `app/database/repositories` → `app/database/models.py`; calculations in `app/calculations`.
+- Layers: `app/views` (UI only; never name it `pages`, Streamlit would add its own menu) → `app/services` → `app/database/repositories` → `app/database/models.py`; calculations in `app/calculations`.
 - No business logic in pages. Unknown values are `None`, never 0. Archive, don't delete.
 - Every schema change is an Alembic migration; never edit a released one.
 - All UI follows `docs/design/UI_DESIGN_SPEC.md` (tokens, five-row layout, components, charts).

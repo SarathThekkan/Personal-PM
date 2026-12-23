@@ -72,7 +72,7 @@ def _entry(item: Any, key: str, allowed: set[str], name_key: str) -> dict:
     return entry
 
 
-def _apply_actions(session: Session, project_id: int, items: list) -> int:
+def _apply_actions(session: Session, project_id: int, items: list, day: date) -> int:
     for item in items:
         entry = _entry(item, "actions", ACTION_KEYS, "title")
         title = entry.pop("title")
@@ -84,9 +84,9 @@ def _apply_actions(session: Session, project_id: int, items: list) -> int:
             target = next((a for a in same if a.board_status != "Done"), same[0])
             changes = {k: v for k, v in entry.items() if getattr(target, k) != v}
             if changes:
-                reg.update_action(session, target.id, **changes)
+                reg.update_action(session, target.id, completed_on=day, **changes)
         else:
-            reg.create_action(session, project_id, title, **entry)
+            reg.create_action(session, project_id, title, completed_on=day, **entry)
     return len(items)
 
 
@@ -115,7 +115,7 @@ def apply_update(session: Session, data: Any) -> str:
     if project is None or project.archived_at is not None:
         raise ValidationError(f"no active project {business_id}; check the ID on the Projects page")
     day = _date(data["date"], "date") if data.get("date") else date.today()
-    counts = [f"{_apply_actions(session, project.id, _items(data, 'actions'))} actions",
+    counts = [f"{_apply_actions(session, project.id, _items(data, 'actions'), day)} actions",
               f"{_apply_milestones(session, project.id, _items(data, 'milestones'))} milestones"]
 
     seen = {d.decision.casefold() for d in reg.list_decisions(session, project.id)}

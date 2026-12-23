@@ -51,6 +51,11 @@ def display(value: object) -> str:
     return esc(value)
 
 
+def date_html(value: object) -> str:
+    """A date that never wraps inside a narrow table column."""
+    return f'<span class="pm-nowrap">{display(value)}</span>'
+
+
 def status_key(status: str | None) -> str:
     return STATUS_STYLE.get(status or "", "neutral")
 

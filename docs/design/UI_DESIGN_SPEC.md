@@ -141,7 +141,7 @@ project selector and the alert summary stay in the sidebar.
 | Page | Mockup | Rows |
 |---|---|---|
 | Portfolio (home) | `Portfolio.dc.html` | KPIs: active, on track %, stale, overdue actions, outputs to review, AI spend vs budget · sessions per week by tool (stacked) + projects by status (donut) · action flow + done per day, AI spend by month vs budget, due soon and overdue · active projects table |
-| Project cockpit (new) | `ProjectCockpit.dc.html` | header with status chips and goal, next-action banner · KPIs: actions done %, milestones, last activity, time logged (unknown count), outputs to review, spend vs budget · milestone timeline + outputs by verification · burn-up, sessions by tool, recent decisions · recent sessions |
+| Project cockpit | (this row replaces `ProjectCockpit.dc.html`) | header with status chips and goal, next-action banner · KPIs: actions done %, milestones, open actions, overdue / due in 7 days, last activity · next five open milestones on a timeline with "Show all" (3/5) + overdue and due soon (2/5) · actions by status (bars) + done against scope with a one-line summary · decisions and lessons, entry form below |
 | Action board | `ActionBoard.dc.html` | KPIs · five columns with coloured headers and counts; cards show ID, priority chip, title, project, due chip; overdue cards breach border; "Show N more" |
 | AI spend | (pattern) | KPIs · spend by month vs budget + by tool donut · per project, subscriptions, budgets · usage cost register |
 | Weekly review | (pattern) | KPIs · sessions by day/tool + time by project · outputs, decisions, lessons · focus list |

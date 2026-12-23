@@ -9,7 +9,7 @@ from app.services import registers as R
 from app.utils.runtime import db_session
 from app.utils.ui import PROJECT_KEY
 
-PAGES = Path(__file__).resolve().parents[1] / "app" / "pages"
+PAGES = Path(__file__).resolve().parents[1] / "app" / "views"
 
 
 @pytest.fixture(autouse=True)

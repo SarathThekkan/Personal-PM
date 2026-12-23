@@ -23,3 +23,4 @@ Done when: the sidebar shows only Overview and Work (plus Settings), every cockp
 
 - [x] **P11 Session updates** (owner request 2026-12-14). `/pm-update` skill and inbox import.
 - [x] **P12 Picker and project links** (owner request 2026-12-23). The sidebar picker keeps every choice; clicking a project on the Projects page opens its cockpit.
+- [x] **P13 Clearer cockpit** (owner request 2026-12-23). Next five milestones, attention list beside them, status bars, no daily chart; imported actions keep the date of their file; direct links always show the menu.

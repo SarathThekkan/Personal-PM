@@ -7,7 +7,7 @@ from app.services import projects as P
 from app.utils.runtime import db_session
 from app.utils.ui import PROJECT_KEY
 
-PAGE = str(Path(__file__).resolve().parents[1] / "app" / "pages" / "projects.py")
+PAGE = str(Path(__file__).resolve().parents[1] / "app" / "views" / "projects.py")
 
 
 @pytest.fixture(autouse=True)
@@ -97,7 +97,7 @@ def test_clicking_a_listed_project_opens_its_cockpit(monkeypatch):
         P.create_project(s, name="First")
         second = P.create_project(s, name="Second").id
     at, opened = click_row(monkeypatch, 1)
-    assert opened == ["pages/cockpit.py"]
+    assert opened == ["views/cockpit.py"]
     assert at.session_state[PROJECT_KEY] == second
 
 

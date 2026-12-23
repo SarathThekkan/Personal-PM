@@ -3,7 +3,7 @@ unknown: no data gives None or an empty list, never a made-up zero. Archived rec
 archived projects are excluded."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
@@ -60,7 +60,9 @@ def burnup(session: Session, today: date, weeks: int = 8,
     actions = _actions(session, scope_ids(session, project_id))
     done = calc.cumulative_until(
         [a.completed_at for a in actions if a.completed_at is not None], ends)
-    scope = calc.cumulative_until([a.created_at for a in actions], ends)
+    # work recorded after it was finished belongs to the scope from the day it was done
+    scope = calc.cumulative_until(
+        [min(a.created_at, a.completed_at or a.created_at) for a in actions], ends)
     return [s.strftime("%d %b") for s in starts], done, scope
 
 
@@ -189,6 +191,12 @@ class CockpitTimeline:
     achieved: int
     total: int
 
+    def next_open(self, limit: int) -> CockpitTimeline:
+        """Only the first `limit` milestones still open, dated ones first. Counts stay whole."""
+        rows = [r for r in self.rows if not r["achieved"]][:limit]
+        undated = [u for u in self.undated if u[1] != "Achieved"][:limit - len(rows)]
+        return replace(self, rows=rows, undated=undated)
+
     @property
     def completion_pct(self) -> float | None:
         return round(100 * self.achieved / self.total) if self.total else None
@@ -206,6 +214,7 @@ def milestone_timeline(session: Session, project_id: int) -> CockpitTimeline:
         rows.append({"name": m.name, "start": m.start_date or m.target_date,
                      "end": m.target_date + timedelta(days=1),
                      "critical": m.status == "Missed",
+                     "achieved": m.status == "Achieved",
                      "milestone": m.start_date is None})
     rows.sort(key=lambda r: r["start"])
     achieved = sum(1 for m in milestones if m.status == "Achieved")

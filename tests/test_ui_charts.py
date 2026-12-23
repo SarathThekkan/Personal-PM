@@ -109,7 +109,7 @@ def test_timeline_scale_and_milestone_width():
     rows = [{"name": "M", "start": date(2026, 12, 1), "end": date(2026, 12, 1), "milestone": True},
             {"name": "A", "start": date(2026, 12, 1), "end": date(2026, 12, 9)}]
     month = C.timeline(rows)
-    assert month.layout.xaxis.dtick == "M1" and month.layout.xaxis.tickformat == "%b %Y"
+    assert month.layout.xaxis.dtick == "M1" and month.layout.xaxis.tickformat == "%b\n%Y"
     week = C.timeline(rows, scale="week")
     assert week.layout.xaxis.dtick == 7 * 86_400_000
     bar = next(t for t in month.data if t.name == "Other")
@@ -151,3 +151,26 @@ def test_date_labels_stay_horizontal_and_end_with_the_latest():
     for fig in (C.burnup(days, [1] * 14, [2] * 14), C.stacked_bars(days, {"Done": [1] * 14})):
         axis = fig.layout.xaxis
         assert axis.tickangle == 0 and len(axis.tickvals) <= 5 and axis.tickvals[-1] == "14 Dec"
+
+
+def test_status_bars_show_every_status_with_its_count():
+    counts = {"Backlog": 53, "Next": 3, "In progress": 17, "Blocked": 0, "Done": 23}
+    (bar,) = C.status_bars(counts, T.BOARD_COLOURS).data
+    assert bar.orientation == "h" and list(bar.y) == list(counts) and list(bar.x) == [53, 3, 17, 0, 23]
+    assert list(bar.marker.color) == [T.BOARD_COLOURS[k] for k in counts]
+    assert list(bar.text) == ["53", "3", "17", "0", "23"]
+    assert C.status_bars({}, T.BOARD_COLOURS) is None
+    assert C.status_bars({"Done": 0}, T.BOARD_COLOURS) is None
+
+
+def test_timeline_marks_achieved_green_and_shortens_long_names():
+    long = "A milestone with a name that is much too long for the axis of a card"
+    rows = [{"name": long, "start": date(2027, 1, 5), "end": date(2027, 1, 6), "milestone": True,
+             "achieved": True},
+            {"name": "bar", "start": date(2027, 1, 5), "end": date(2027, 2, 6), "achieved": True}]
+    fig = C.timeline(rows)
+    diamond = next(t for t in fig.data if t.type == "scatter")
+    assert list(diamond.marker.color) == [T.STATUS["good"][0]]
+    assert {t.name: t.marker.color for t in fig.data}["Achieved"] == T.STATUS["good"][0]
+    assert list(fig.layout.yaxis.tickvals) == [long, "bar"]
+    assert len(fig.layout.yaxis.ticktext[0]) <= 36 and fig.layout.yaxis.ticktext[0].endswith("\u2026")

@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -148,3 +148,12 @@ def test_recent_notes_put_the_latest_entry_of_a_day_first(session, world):
     lesson = R.create_lesson(session, a.id, "newest", recorded_on=TODAY)
     lesson.created_at = datetime(2026, 12, 9, 15)
     assert [n.text for n in D.recent_notes(session, project_id=a.id, limit=2)] == ["newest", "d2"]
+
+
+def test_burnup_counts_an_action_in_scope_from_the_day_it_was_done(session):
+    """An action imported after it was finished must not make done exceed scope."""
+    pid = P.create_project(session, name="late import").id
+    today = date.today()
+    R.create_action(session, pid, "old", board_status="Done", completed_on=today - timedelta(days=14))
+    _, done, scope = D.burnup(session, today, weeks=4, project_id=pid)
+    assert done == scope and done[-1] == 1 and done[1] == 1

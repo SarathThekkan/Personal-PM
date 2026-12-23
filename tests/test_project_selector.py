@@ -1,4 +1,6 @@
 """The sidebar project picker keeps every choice, however many are made in a row."""
+from pathlib import Path
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -68,3 +70,14 @@ def test_rename_keeps_the_choice_and_archive_clears_it(ids):
     at.run()
     assert not at.exception, at.exception
     assert shown(at) == "All projects" and at.session_state[PROJECT_KEY] is None
+
+
+def test_picker_and_menu_survive_in_the_whole_app(ids):
+    """Streamlit runs files in a folder called `pages` on their own, without the menu or picker."""
+    main = Path(__file__).resolve().parents[1] / "app" / "main.py"
+    assert not (main.parent / "pages").exists()
+    at = AppTest.from_file(str(main), default_timeout=60).run()
+    at.switch_page("views/cockpit.py").run()
+    for pid in (ids[0], ids[1], ids[2]):
+        choose(at, pid)
+        assert at.session_state[PROJECT_KEY] == pid

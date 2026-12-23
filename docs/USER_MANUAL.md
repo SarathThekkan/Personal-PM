@@ -27,7 +27,8 @@ The app opens in your browser. Other devices on your network cannot reach it.
 - **Projects**: click a project in the list to open its cockpit. Create, edit, archive and
   reopen here too. A project can be Completed only when it has a
   definition of done.
-- **Project cockpit**: goal, next action, figures, charts, and what is due. In the **Notes**
+- **Project cockpit**: goal, next action, figures, charts, and what is due. Milestones shows the
+  next five that are open; **Show all** adds the rest, with achieved ones in green. In the **Notes**
   card, choose Decision or Lesson, write a line and press **Add**. The yellow **Note** button
   opens a sticky note that saves when you click outside the box.
 - **Action board**: move a card with its selector. Overdue cards have a red border.

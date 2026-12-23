@@ -16,6 +16,8 @@ from app.utils.ui import selected_project
 TODAY = date.today()
 NOTE_STATE = "pm_note_state"  # (project id, saved?) of the latest autosave
 ENTRY_ERROR = "pm_entry_error"
+NEXT_MILESTONES = 5  # shown before "Show all"
+ATTENTION_ROWS = 6
 
 
 def _header(project) -> None:
@@ -34,58 +36,71 @@ def _kpis(session, project) -> None:
         C.Kpi("Milestones", f"{k.milestones_achieved} / {k.milestones_total}",
               context="achieved"),
         C.Kpi("Open actions", k.open_actions),
-        C.Kpi("Overdue actions", k.overdue_actions, chip="Overdue" if k.overdue_actions else None,
-              context=None if k.overdue_actions else "none"),
-        C.Kpi("Due in 7 days", k.due_soon),
+        C.Kpi("Overdue / due in 7 days", f"{k.overdue_actions} / {k.due_soon}",
+              chip="Overdue" if k.overdue_actions else None,
+              context=None if k.overdue_actions else "nothing overdue"),
         C.Kpi("Last activity", f"{k.last_activity:%d %b}" if k.last_activity else None,
               context="stale" if k.stale else None),
     ])
 
 
-def _milestones(tl) -> None:
-    """Completion first; dated milestones on a timeline, undated ones as a list."""
+def _milestones(tl, project_id: int) -> None:
+    """Completion first, then the next open milestones: dated on a timeline, undated listed."""
     if not tl.total:
         C.empty_state("No milestones yet.")
         return
     st.html(f"<p>{tl.achieved} of {tl.total} achieved ({tl.completion_pct:g}%)</p>"
             + C.progress_bar_html(tl.completion_pct))
-    if tl.rows:
-        charts.show(charts.timeline(tl.rows, today=TODAY), "")
-    if tl.undated:
-        if tl.rows:
+    shown = tl.next_open(NEXT_MILESTONES)
+    if len(shown.rows) + len(shown.undated) < tl.total and st.toggle(
+            f"Show all {tl.total} milestones", key=f"pm_all_milestones_{project_id}"):
+        shown = tl
+    if shown.rows:
+        charts.show(charts.timeline(shown.rows, today=TODAY), "")
+        C.legend([("Planned", T.SERIES[0]), ("Achieved", T.STATUS["good"][0]),
+                  ("Missed", T.STATUS["breach"][0])])
+        st.caption("The dashed red line is today.")
+    if shown.undated:
+        if shown.rows:
             st.caption("Without a target date:")
         C.table(["Milestone", "Status"],
-                [[C.esc(name), C.status_chip_html(status)] for name, status in tl.undated])
+                [[C.esc(name), C.status_chip_html(status)] for name, status in shown.undated])
 
 
-def _middle(session, project) -> None:
-    left, right = st.columns([2, 1])
+def _attention(session, project) -> None:
+    due = dash.due_soon_and_overdue(session, TODAY, project_id=project.id)
+    rows = [[C.display(a.title), C.date_html(a.due_date), C.status_chip_html("Overdue")]
+            for a in due.overdue]
+    rows += [[C.display(a.title), C.date_html(a.due_date), C.chip_html("Due soon", "info")]
+             for a in due.due_soon]
+    if not rows:
+        C.empty_state("Nothing overdue or due in the next 7 days.")
+        return
+    C.table(["Action", "Due", "Flag"], rows[:ATTENTION_ROWS])
+    if len(rows) > ATTENTION_ROWS:
+        st.caption(f"{len(rows) - ATTENTION_ROWS} more on the Action board.")
+
+
+def _plan_row(session, project) -> None:
+    left, right = st.columns([3, 2])
     with left, C.card("Milestones"):
-        _milestones(dash.milestone_timeline(session, project.id))
-    with right, C.card("Action flow"):
-        flow = dash.action_flow(session, project.id)
-        charts.show(charts.donut(flow, str(sum(flow.values())), T.BOARD_COLOURS),
+        _milestones(dash.milestone_timeline(session, project.id), project.id)
+    with right, C.card("Overdue and due soon"):
+        _attention(session, project)
+
+
+def _actions_row(session, project) -> None:
+    flow = dash.action_flow(session, project.id)
+    total, done = sum(flow.values()), flow["Done"]
+    left, right = st.columns(2)
+    with left, C.card("Actions by status"):
+        charts.show(charts.status_bars(flow, T.BOARD_COLOURS), "No actions yet.")
+    with right, C.card("Actions: done against scope"):
+        if total:
+            st.html(f"<p>{done} of {total} done, {total - done} left</p>")
+        periods, done_by_week, scope = dash.burnup(session, TODAY, project_id=project.id)
+        charts.show(charts.burnup(periods, done_by_week, scope) if any(scope) else None,
                     "No actions yet.")
-
-
-def _activity(session, project) -> None:
-    a, b, c = st.columns(3)
-    with a, C.card("Actions: done against scope"):
-        periods, done, scope = dash.burnup(session, TODAY, project_id=project.id)
-        charts.show(charts.burnup(periods, done, scope) if any(scope) else None, "No actions yet.")
-    with b, C.card("Done per day (14 days)"):
-        days, counts = dash.done_per_day(session, TODAY, project_id=project.id)
-        charts.show(charts.stacked_bars([d.strftime("%d %b") for d in days], {"Done": counts}))
-    with c, C.card("Overdue and due soon"):
-        due = dash.due_soon_and_overdue(session, TODAY, project_id=project.id)
-        rows = [[C.display(x.title), C.display(x.due_date), C.status_chip_html("Overdue")]
-                for x in due.overdue]
-        rows += [[C.display(x.title), C.display(x.due_date), C.status_chip_html("Next")]
-                 for x in due.due_soon]
-        if rows:
-            C.table(["Action", "Due", "Flag"], rows)
-        else:
-            C.empty_state("Nothing overdue or due in the next 7 days.")
 
 
 def _add_entry(project_id: int, kind_key: str, text_key: str) -> None:
@@ -115,13 +130,13 @@ def _entry_form(project) -> None:
 
 def _notes(session, project) -> None:
     with C.card("Notes: recent decisions and lessons"):
-        _entry_form(project)
-        rows = [[C.display(n.day), C.display(n.kind), C.display(n.text)]
+        rows = [[C.date_html(n.day), C.display(n.kind), C.display(n.text)]
                 for n in dash.recent_notes(session, project.id)]
         if rows:
             C.table(["Date", "Type", "Note"], rows)
         else:
             C.empty_state("No decisions or lessons yet.")
+        _entry_form(project)
 
 
 def _save_note(project_id: int, key: str) -> None:
@@ -161,8 +176,8 @@ def _show() -> None:
             return
         _header(project)
         _kpis(session, project)
-        _middle(session, project)
-        _activity(session, project)
+        _plan_row(session, project)
+        _actions_row(session, project)
         _notes(session, project)
         _sticky_note(session, project)
 

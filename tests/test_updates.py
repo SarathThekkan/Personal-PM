@@ -14,7 +14,7 @@ from app.utils import runtime
 from app.utils.runtime import db_session, get_settings
 
 MAIN = str(Path(__file__).resolve().parents[1] / "app" / "main.py")
-SETTINGS_PAGE = str(Path(__file__).resolve().parents[1] / "app" / "pages" / "settings.py")
+SETTINGS_PAGE = str(Path(__file__).resolve().parents[1] / "app" / "views" / "settings.py")
 
 
 @pytest.fixture(autouse=True)
@@ -118,3 +118,21 @@ def test_settings_page_checks_the_inbox_on_request(project):
     next(b for b in at.button if b.label == "Check inbox now").click().run()
     assert not at.exception, at.exception
     assert any("PER-001" in m.value for m in at.success)
+
+
+def test_done_actions_get_the_date_of_the_file_not_of_the_import(project):
+    drop(payload())
+    drop(payload(date="2026-12-16", actions=[{"title": "Wire the valve", "status": "Done"},
+                                             {"title": "Buy hoses", "status": "Done"}]), "u2.json")
+    assert all(r.ok for r in scan())
+    with db_session() as s:
+        done = {a.title: a.completed_at.date() for a in R.list_actions(s, project)}
+    assert done == {"Buy hoses": date(2026, 12, 14), "Wire the valve": date(2026, 12, 16)}
+
+
+def test_a_file_dated_in_the_future_does_not_finish_actions_in_the_future(project):
+    drop(payload(date="2999-01-01"))
+    assert scan()[0].ok
+    with db_session() as s:
+        done = next(a for a in R.list_actions(s, project) if a.title == "Buy hoses")
+        assert done.completed_at.year < 2999

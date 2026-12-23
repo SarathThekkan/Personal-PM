@@ -8,7 +8,7 @@ from app.services import registers as R
 from app.utils.runtime import db_session
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ROOT / "app" / "pages"
+PAGES = ROOT / "app" / "views"
 
 
 @pytest.fixture(autouse=True)

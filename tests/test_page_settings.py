@@ -12,7 +12,7 @@ from app.ui import shell
 from app.utils import runtime
 from app.utils.runtime import db_session, get_settings
 
-PAGE = str(Path(__file__).resolve().parents[1] / "app" / "pages" / "settings.py")
+PAGE = str(Path(__file__).resolve().parents[1] / "app" / "views" / "settings.py")
 
 
 @pytest.fixture(autouse=True)
@@ -38,7 +38,7 @@ def project_names():
 
 def test_settings_section_is_last_and_holds_the_page():
     section, items = shell.SECTIONS[-1]
-    assert section == "Settings" and [i.path for i in items] == ["pages/settings.py"]
+    assert section == "Settings" and [i.path for i in items] == ["views/settings.py"]
 
 
 def test_create_backup_now():

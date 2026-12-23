@@ -63,7 +63,7 @@ def _open(projects, row: int) -> None:
         st.info(f"{project.business_id} is archived. Reopen it below to see its cockpit.")
         return
     st.session_state[PROJECT_KEY] = project.id
-    st.switch_page("pages/cockpit.py")
+    st.switch_page("views/cockpit.py")
 
 
 def _table(session) -> list:
